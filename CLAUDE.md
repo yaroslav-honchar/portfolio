@@ -29,7 +29,7 @@ src/components/ compositions shared by widgets · src/ui/ primitives
 src/lib/        storage, sound, heroEvents, theme, audio, pixel, gameWindow · src/hooks/ · src/utils/ · src/config/ · src/contracts/
 src/content/    CV facts + queries; the only source of facts  → src/content/CLAUDE.md
 tests/build/    checks of the built page
-GLOSSARY.md   domain terms (Profile, Career, Employment, Role, Case, Achievement …)
+GLOSSARY.md   domain terms (Profile, Career, Employment, Role, Case …)  (local, gitignored)
 PLAN.md       stages of the current round, decisions, journal      (local, gitignored)
 IDEA.md       redesign ideas and references                       (local, gitignored)
 tasks/        one file per task: goal, AC, decisions, result       (local, gitignored; tasks/README.md)

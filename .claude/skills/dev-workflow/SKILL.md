@@ -73,7 +73,7 @@ Any Full signal → Full.
    - a `BLOCKED` step from the environment (server, MCP) → fix the environment, respawn with `mode: resume`; still blocked → ⛔;
    - an AC with no passing step, or a step the product makes `BLOCKED` → treat as `NO-GO`;
    - `checklist-suspect` → the main session compares the step with the AC text: the checklist is wrong → fix the step and rerun it; the checklist is right → `NO-GO`. Record the call in the journal.
-10. **Commit** — draft the message (`git.md`, with the trailer), save it to `.work/<task>/commit-msg.txt`, brief `committer` with the exact file list (code, tests, module docs, `GLOSSARY.md` if changed; never `tasks/`, `PLAN.md`, `IDEA.md`).
+10. **Commit** — draft the message (`git.md`, with the trailer), save it to `.work/<task>/commit-msg.txt`, brief `committer` with the exact file list (code, tests, module docs; never `tasks/`, `PLAN.md`, `IDEA.md`, `GLOSSARY.md`).
 11. **Close** — fill Result in `tasks/<task>.md` (delivered AC, gate, QA verdict, known limitations) and rename it to `NN-short-slug.done.md`; set the stage to ✅ in `PLAN.md` and add a journal entry (below). These are local notes: after the commit, write its hash into Result and the journal entry.
 
 ## Lite flow

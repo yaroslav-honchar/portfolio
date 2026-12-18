@@ -43,7 +43,6 @@ The contact form needs SMTP settings: copy `.env.example` to `.env.local` and fi
 | `src/hooks/`, `src/utils/`, `src/config/`, `src/contracts/` | shared hooks, helpers, page config, API contracts |
 | `src/content/` | the CV facts: the only source of what the page says |
 | `tests/build/` | checks of the built page |
-| `GLOSSARY.md` | domain terms |
 
 ## Built with agents
 
