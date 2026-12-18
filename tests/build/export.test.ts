@@ -61,7 +61,7 @@ test('the Menu panel ships closed, with the menu button collapsed and the nav li
 const navLinks = (pattern: RegExp) => {
   const nav = html.match(pattern)?.[1] ?? ''
 
-  return [...nav.matchAll(/<a [^>]*href="#([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => ({ id: m[1], label: m[2].match(/aria-label="([^"]*)"/)?.[1] ?? m[2] }))
+  return [...nav.matchAll(/<a [^>]*href="#([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => ({ id: m[1], label: m[2].replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '') }))
 }
 
 test('sections appear in registry order', () => {
@@ -82,7 +82,7 @@ const positionsOf = (markup: string, texts: string[]) =>
 
 test('Selected work shows every featured Case with its metric, title and impact in order', () => {
   const markup = sectionHtml(sectionIds.work)
-  const positions = positionsOf(markup, featuredCaseList.flatMap(({ metric, title, impact }) => [`aria-label="${metric}"`, title, impact]))
+  const positions = positionsOf(markup, featuredCaseList.flatMap(({ metric, title, impact }) => [`>${metric}</span>`, title, impact]))
 
   deepEqual(positions, [...positions].sort((a, b) => a - b))
 })
@@ -419,4 +419,13 @@ test('robots.txt allows crawlers and names the sitemap; sitemap.xml lists only t
   match(read('robots.txt'), /User-Agent: \*\s+Allow: \//i)
   match(read('robots.txt'), new RegExp(`Sitemap: ${origin}/sitemap\\.xml`))
   deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), [`${origin}/`])
+})
+
+test('the h1 and every h2 carry their words as real text, and the pixel svg is hidden from assistive tech', () => {
+  const textOf = (tag: string) => [...html.matchAll(new RegExp(`<${tag}[ >].*?</${tag}>`, 'gs'))].map((m) => m[0].replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+
+  deepEqual(textOf('h1'), [profile.name])
+  deepEqual(textOf('h2'), ['Selected work', 'Experience', 'Tech stack', 'Education', 'Get in touch'])
+  doesNotMatch(html, /<svg[^>]*class="letters"[^>]*role="img"/)
+  ok([...html.matchAll(/<svg[^>]*class="letters"[^>]*>/g)].every((m) => /aria-hidden="true"/.test(m[0])))
 })

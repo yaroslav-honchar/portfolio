@@ -31,8 +31,9 @@ export const Hero = () => {
     <section className={sectionClass} aria-label="Introduction">
       <div className="max-mobile:m-auto max-mobile:w-full max-mobile:max-w-[470px]">
         <p className={statusClass}><i className={statusDotClass} />Available for work</p>
-        <h1 aria-label={profile.name} className={nameClass}>
+        <h1 className={nameClass}>
           <PixelText text="Yaroslav" />
+          {' '}
           <span className="flex items-end gap-[3.3%] [&_.letters]:w-[87.72%]">
             <PixelText text="Honchar" />
             <i className="w-[9%] [aspect-ratio:3/1] bg-accent" />
