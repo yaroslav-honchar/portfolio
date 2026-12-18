@@ -1,7 +1,6 @@
 import { pixelWord } from '../pixelType'
 import { type Box } from './shareDesk'
 
-// The share image's role line: the Profile title up to its first comma.
 export const roleLine = (title: string) => title.split(',')[0].trim()
 
 // Image px per art px of the console's prompts and role line; the name takes the biggest scale that fits.

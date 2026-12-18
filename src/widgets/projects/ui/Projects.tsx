@@ -16,7 +16,6 @@ import { projectArt } from '../constants/projectArt'
 const metricArt = featuredCaseList.map(({ metric }) => pixelWord(metric))
 
 // One pixel size for every metric: the widest one fills the card's text width (100cqi), and digits (9 rows) stay at most 1.5x the card title size tall.
-// Size chain: title size -> 1.5x cap -> cqi width fit (min of the two) -> the shared row height below.
 const metricSize = {
   '--metric-columns': Math.max(...metricArt.map((art) => art.width)),
   '--metric-rows': Math.max(...metricArt.map((art) => art.height)),

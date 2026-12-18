@@ -2,7 +2,6 @@ import { pngDataUri } from '@/utils/pngDataUri'
 
 import { buildDesk, type DeskCamera, deskHomeCamera, DeskRole, monitorGlass, paintDesk, palette } from '../desk'
 
-// The share image's console: dark green glass, the desk's screen green, a dark line every few rows.
 export const consoleColor = { glass: '#0f2a24', text: `#${palette.mint}`, scanline: '#00000055' }
 
 // Image px per art px of the share image's desk.

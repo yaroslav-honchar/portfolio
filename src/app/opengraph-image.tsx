@@ -66,7 +66,6 @@ const DotGrid = () => (
 
 type ConsoleProps = { glass: Box }
 
-// Drawn over the monitor's glass: scanlines under green pixel text with a soft glow.
 const Console = ({ glass }: ConsoleProps) => {
   const { lines, cursor } = consoleLayout(glass, profile.name, role)
 
