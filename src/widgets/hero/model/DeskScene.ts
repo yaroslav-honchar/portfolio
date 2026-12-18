@@ -292,7 +292,6 @@ export class DeskScene {
         break
       case '1':
       case '2':
-      case '3':
         actions.openCase(caseList[Number(key) - 1]?.slug ?? actions.currentCase)
         break
       default:

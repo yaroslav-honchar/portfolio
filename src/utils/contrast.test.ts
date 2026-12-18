@@ -23,10 +23,7 @@ const cssColor = (hex: string, cssText = hex) => {
 
 const onAccent = cssColor('#241f32')
 const demoInk = cssColor('#242234')
-const demoSurfaces = [
-  ...['#ffb27b', '#9cddc6', '#c6b6f3', '#ff7450', '#ffd082', '#ffe485'].map((hex) => cssColor(hex)),
-  cssColor('#ffffff', '--color-demo-bubble: #fff;'),
-]
+const demoSurfaces = ['#ffb27b', '#c6b6f3', '#ff7450', '#ffe485'].map((hex) => cssColor(hex))
 
 const ratio = (a: string, b: string) => contrastRatio(a, b, bg)
 

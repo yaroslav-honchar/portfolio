@@ -15,11 +15,11 @@ export const Projects = () => {
 
   return (
     <Section id={sectionIds.work}>
-      <SectionHeading tagline="Three cases, each with a tiny demo.">
+      <SectionHeading tagline="Each case comes with a tiny demo.">
         <Icon name="folder" />
         <PixelText text="Selected work" />
       </SectionHeading>
-      <div className="grid grid-cols-3 gap-[clamp(20px,2.3vw,34px)] max-mobile:grid-cols-[1fr] max-mobile:gap-7">
+      <div className="grid grid-cols-2 gap-[clamp(20px,2.3vw,34px)] max-mobile:grid-cols-[1fr] max-mobile:gap-7">
         {caseList.map((c) => {
           const look = casePresentation[c.slug]
 

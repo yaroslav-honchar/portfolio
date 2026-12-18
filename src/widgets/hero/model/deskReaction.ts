@@ -9,7 +9,6 @@ export type DeskReaction = {
 
 const caseFace: Record<CaseSlug, Face> = {
   'payment-flow': 'check',
-  'real-time-chat': 'chat',
   'ai-transcription': 'audio',
 }
 

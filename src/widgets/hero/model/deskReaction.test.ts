@@ -8,7 +8,6 @@ import { deskReaction } from './deskReaction'
 
 const reference = {
   'payment-flow': 'check',
-  'real-time-chat': 'chat',
   'ai-transcription': 'audio',
 } as const
 
@@ -25,7 +24,7 @@ test('a closed Case shows its face for 2500 ms', () => {
 })
 
 test('the monitor has no heart face and no Hero event shows one', () => {
-  deepEqual([...faces], ['smile', 'check', 'chat', 'audio'])
+  deepEqual([...faces], ['smile', 'check', 'audio'])
 
   for (const { slug } of caseList)
     for (const kind of ['case-focus', 'case-close'] as const) ok(faces.includes(deskReaction({ kind, slug }).face))

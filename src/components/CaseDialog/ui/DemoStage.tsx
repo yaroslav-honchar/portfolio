@@ -9,7 +9,6 @@ import { cn } from '@/utils/classNames'
 
 import { CASE_ARTWORK_BACKGROUND, type CasePresentation, type DemoKind } from '../constants/casePresentation'
 import { useReplay } from '../hooks/useReplay'
-import { ChatDemo } from './ChatDemo'
 import { PaymentDemo } from './PaymentDemo'
 import { VoiceDemo } from './VoiceDemo'
 
@@ -19,7 +18,7 @@ type DemoStageProps = {
   playing: boolean
 }
 
-const demos: Record<DemoKind, ComponentType<{ reduce: boolean }>> = { payment: PaymentDemo, chat: ChatDemo, voice: VoiceDemo }
+const demos: Record<DemoKind, ComponentType<{ reduce: boolean }>> = { payment: PaymentDemo, voice: VoiceDemo }
 
 export const DemoStage = ({ slug, look, playing }: DemoStageProps) => {
   const reduce = useReducedMotion()
