@@ -1,0 +1,32 @@
+import { deepEqual, ok } from 'node:assert/strict'
+import { test } from 'vitest'
+
+import { caseList } from '@/content'
+import { faces } from '@/lib/pixel/desk'
+
+import { deskReaction } from './deskReaction'
+
+const reference = {
+  'payment-flow': 'check',
+  'real-time-chat': 'chat',
+  'ai-transcription': 'audio',
+} as const
+
+test('the reference table covers exactly the Cases in content', () => {
+  deepEqual(caseList.map((c) => c.slug).sort(), Object.keys(reference).sort())
+})
+
+test('a Case in focus shows its face for 1750 ms', () => {
+  for (const { slug } of caseList) deepEqual(deskReaction({ kind: 'case-focus', slug }), { face: reference[slug], ms: 1750 })
+})
+
+test('a closed Case shows its face for 2500 ms', () => {
+  for (const { slug } of caseList) deepEqual(deskReaction({ kind: 'case-close', slug }), { face: reference[slug], ms: 2500 })
+})
+
+test('the monitor has no heart face and no Hero event shows one', () => {
+  deepEqual([...faces], ['smile', 'check', 'chat', 'audio'])
+
+  for (const { slug } of caseList)
+    for (const kind of ['case-focus', 'case-close'] as const) ok(faces.includes(deskReaction({ kind, slug }).face))
+})
