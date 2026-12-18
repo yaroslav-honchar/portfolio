@@ -6,6 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* Tailwind's default hover does not apply on touch. */
 @custom-variant hover (&:hover);
+@custom-variant desk-focus (:where(.group\/desk):has(#desk:focus-visible:not([data-press])) &);
 @utility pixel-lift {
   @apply transition-[translate,box-shadow] duration-150 ease-[ease] hover:-translate-0.5 hover:shadow-pixel-lg hover:[--s:6px] active:translate-0.75 active:shadow-pixel-pressed active:[--s:1px];
 }
