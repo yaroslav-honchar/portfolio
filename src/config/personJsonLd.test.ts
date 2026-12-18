@@ -1,4 +1,4 @@
-import { deepEqual, doesNotMatch, equal, ok } from 'node:assert/strict'
+import { deepEqual, doesNotMatch, ok } from 'node:assert/strict'
 import { test } from 'vitest'
 
 import { profile, skillGroups } from '@/content'

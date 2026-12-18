@@ -3,10 +3,6 @@ import type { MetadataRoute } from 'next'
 import { profile } from '@/content'
 import { themeColor } from '@/lib/theme'
 
-import { iconSize } from './bulbIcon'
-
-const pngIcon = (src: string, side: number) => ({ src, sizes: `${side}x${side}`, type: 'image/png' })
-
 const manifest = (): MetadataRoute.Manifest => ({
   name: profile.name,
   short_name: profile.name,
@@ -14,7 +10,10 @@ const manifest = (): MetadataRoute.Manifest => ({
   display: 'browser',
   background_color: themeColor.light,
   theme_color: themeColor.light,
-  icons: [pngIcon('/icon', iconSize.tab), pngIcon('/icon1', iconSize.search), pngIcon('/apple-icon', iconSize.apple)],
+  icons: [
+    { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    { src: '/apple-icon', sizes: '180x180', type: 'image/png' },
+  ],
 })
 
 export default manifest

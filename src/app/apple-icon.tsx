@@ -1,18 +1,22 @@
 import { ImageResponse } from 'next/og'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 import { themeColor } from '@/lib/theme'
 
-import { BulbArt, bulbColor, glassCentre, iconSize, litBulbCrop } from './bulbIcon'
-
-export const size = { width: iconSize.apple, height: iconSize.apple }
+export const size = { width: 180, height: 180 }
 
 export const contentType = 'image/png'
 
-const scale = 8
+// The side of `icon.svg`'s viewBox, in art px.
+const catArt = 16
 
-// iOS fills a transparent icon with black, so the bulb sits on the site's dark background.
-const AppleIcon = () => {
-  const glowAt = `50% ${(size.height - litBulbCrop.height * scale) / 2 + glassCentre(litBulbCrop) * scale}px`
+// Whole image px per art px, so every pixel stays crisp; the cat is centred.
+const catSide = catArt * Math.floor(size.width / catArt)
+
+// iOS fills a transparent icon with black, so the cat of `icon.svg` sits on the site's dark background.
+const AppleIcon = async () => {
+  const cat = await readFile(join(process.cwd(), 'src/app/icon.svg'), 'base64')
 
   return new ImageResponse(
     (
@@ -24,10 +28,9 @@ const AppleIcon = () => {
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: themeColor.dark,
-          backgroundImage: `radial-gradient(circle at ${glowAt}, ${bulbColor.glow} 0, transparent 70px)`,
         }}
       >
-        <BulbArt crop={litBulbCrop} scale={scale} />
+        <img src={`data:image/svg+xml;base64,${cat}`} width={catSide} height={catSide} alt="" />
       </div>
     ),
     size,

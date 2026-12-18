@@ -197,29 +197,29 @@ test('the share image is a 1200×630 PNG on the site, named once for Open Graph 
   deepEqual(pngSize('opengraph-image'), { width: 1200, height: 630 })
 })
 
-test('the head links the bulb icons as PNG files and the manifest, and no data: favicon is left', () => {
+test('the head links the cat icons and the manifest, and no data: favicon is left', () => {
   const links = [...head.matchAll(/<link ([^>]*)\/?>/g)].map(([, attributes]) => attributes)
   const iconLinks = links.filter((attributes) => /rel="(?:icon|apple-touch-icon)"/.test(attributes))
-  const described = iconLinks.map((attributes) => [attributes.match(/rel="([^"]*)"/)?.[1], attributes.match(/href="\/([\w-]+)\?/)?.[1], attributes.match(/sizes="([^"]*)"/)?.[1], attributes.match(/type="([^"]*)"/)?.[1]])
+  const described = iconLinks.map((attributes) => [attributes.match(/rel="([^"]*)"/)?.[1], attributes.match(/href="\/([\w.-]+)\?/)?.[1], attributes.match(/sizes="([^"]*)"/)?.[1], attributes.match(/type="([^"]*)"/)?.[1]])
 
   deepEqual(described, [
-    ['icon', 'icon', '32x32', 'image/png'],
-    ['icon', 'icon1', '48x48', 'image/png'],
+    ['icon', 'icon.svg', 'any', 'image/svg+xml'],
     ['apple-touch-icon', 'apple-icon', '180x180', 'image/png'],
   ])
-
-  for (const [, route, sizes] of described) {
-    const { width, height } = pngSize(route!)
-
-    equal(`${width}x${height}`, sizes)
-  }
-
+  deepEqual(pngSize('apple-icon'), { width: 180, height: 180 })
   ok(links.some((attributes) => attributes.includes('rel="manifest" href="/manifest.webmanifest"')), 'no manifest link')
   doesNotMatch(head, /href="data:/)
 })
 
-test('the manifest names the Profile, starts at the root in the browser and lists the bulb icons', () => {
+test('the build serves the tab icon exactly as src/app/icon.svg', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url))
+
+  ok(read('../../.next/server/app/icon.svg.body').equals(read('../../src/app/icon.svg')))
+})
+
+test('the manifest names the Profile, starts at the root in the browser and lists the cat icons the build serves', () => {
   const manifest = JSON.parse(readFileSync(new URL('../../.next/server/app/manifest.webmanifest.body', import.meta.url), 'utf8'))
+  const routes = readdirSync(new URL('../../.next/server/app/', import.meta.url))
 
   equal(manifest.name, profile.name)
   equal(manifest.short_name, profile.name)
@@ -227,7 +227,11 @@ test('the manifest names the Profile, starts at the root in the browser and list
   equal(manifest.display, 'browser')
   ok(Object.values<string>(themeColor).includes(manifest.theme_color))
   ok(Object.values<string>(themeColor).includes(manifest.background_color))
-  deepEqual(manifest.icons.map(({ src }: { src: string }) => src), ['/icon', '/icon1', '/apple-icon'])
+  deepEqual(manifest.icons, [
+    { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    { src: '/apple-icon', sizes: '180x180', type: 'image/png' },
+  ])
+  ok(!routes.some((name) => /^icon\d*\.body$/.test(name)), 'a generated (bulb) icon route is left')
 })
 
 const chunksDir = new URL('../../.next/static/chunks/', import.meta.url)
