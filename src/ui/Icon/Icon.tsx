@@ -1,7 +1,7 @@
 import { iconSprite } from './iconSprite'
 
 export type IconName =
-  | 'cat' | 'catPleased' | 'catWaiting' | 'catSad' | 'catAsleep' | 'download' | 'email' | 'linkedin' | 'github'
+  | 'cat' | 'catPleased' | 'catWaiting' | 'catSad' | 'download' | 'email' | 'linkedin' | 'github'
   | 'rotate' | 'pin' | 'spark' | 'folder' | 'copyIcon' | 'close' | 'back' | 'soundOn' | 'soundOff'
 
 export const IconSprite = () => {

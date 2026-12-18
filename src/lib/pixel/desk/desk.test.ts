@@ -1,4 +1,4 @@
-import { deepEqual, equal, ok, throws } from 'node:assert/strict'
+import { deepEqual, equal, notDeepEqual, ok, throws } from 'node:assert/strict'
 import { test } from 'vitest'
 
 import { pixelWord } from '@/lib/pixel'
@@ -12,6 +12,21 @@ test('every face renders all six desk hit areas', () => {
     equal(frame.pixels.length, 320 * 256 * 4)
     for (const id of Object.values(DeskRole)) ok(frame.ids.includes(id), `${face}: missing hit area ${id}`)
   }
+})
+
+test('the code screen replaces the face, and the steam rises over the mug', () => {
+  const glow = (state: Parameters<typeof buildDesk>[1]) => buildDesk('awake', state).filter((box) => box.part === 'Computer' && box.c === palette.mint && box.z === 18.5)
+  const steam = (rise: number | null) => buildDesk('awake', { steam: [rise] }).filter((box) => box.part === 'Mug' && box.y > 11)
+
+  equal(glow({ code: { line: 0, isCursorOn: true } }).length, 0)
+  const bars = (line: number) => buildDesk('awake', { code: { line, isCursorOn: false } }).filter((box) => box.part === 'Computer' && box.z === 18.45).map(({ x, y, w, c }) => `${x},${y},${w},${c}`)
+
+  ok(bars(0).length > 0)
+  notDeepEqual(bars(1), bars(0), 'the lines move up')
+  equal(buildDesk('awake').filter((box) => box.z === 18.45).length, 0)
+  equal(steam(null).length, 0)
+  equal(steam(0).length, 1)
+  ok(steam(4)[0].y > steam(0)[0].y)
 })
 
 test('pressed key lifts only the chosen key', () => {

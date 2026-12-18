@@ -7,6 +7,7 @@ import type { Theme } from '@/lib/theme'
 import { caseList } from '@/content'
 import { canClockPause, catPose, DeskRole, type CatPetting, type CatPose, type DeskCamera, type DeskFrame, type DeskState, type Face } from '@/lib/pixel/desk'
 
+import { coffeeRushAt, coffeeRushStepMs, coffeeRushSteps } from './coffeeRush'
 import { plantSway, plantWiggleMs } from './deskPlant'
 import { deskReaction } from './deskReaction'
 import { isCatInView, signOf, type Release, type SignClock, type SignKind, type SignQueueDeps } from './deskSigns'
@@ -35,13 +36,12 @@ export type DeskSigns = {
   clearRises: () => void
 }
 
-export type DeskHint = 'computer' | 'mouse' | 'plant' | 'mugByDay' | 'mugByNight' | 'cat' | 'keyboard' | 'purr' | 'sprout' | 'nightShift' | 'daylight' | 'viewReset'
+export type DeskHint = 'computer' | 'mouse' | 'plant' | 'mug' | 'cat' | 'keyboard' | 'purr' | 'sprout' | 'coffee' | 'viewReset'
 
 export type DeskActions = {
   openGame: () => void
   openCase: (slug: CaseSlug) => void
   currentCase: CaseSlug
-  toggleTheme: () => Theme
 }
 
 export type DeskSceneDeps = {
@@ -71,6 +71,7 @@ const hoverHints: Record<number, DeskHint> = {
   [DeskRole.Computer]: 'computer',
   [DeskRole.Mouse]: 'mouse',
   [DeskRole.Plant]: 'plant',
+  [DeskRole.Mug]: 'mug',
   [DeskRole.Cat]: 'cat',
 }
 
@@ -78,11 +79,7 @@ const caseKeys = new Map(caseList.map(({ slug }, index) => [String(index + 1), s
 
 const isKeyboard = (part: number) => part === DeskRole.Keyboard || part >= firstKeyId
 
-const hoverHint = (part: number, theme: Theme) => {
-  if (isKeyboard(part)) return 'keyboard'
-  if (part === DeskRole.Mug) return theme === 'dark' ? 'mugByNight' : 'mugByDay'
-  return hoverHints[part]
-}
+const hoverHint = (part: number) => (isKeyboard(part) ? 'keyboard' : hoverHints[part])
 
 const clamp = (value: number, [low, high]: readonly [number, number]) => Math.max(low, Math.min(high, value))
 
@@ -92,6 +89,8 @@ export class DeskScene {
   #zoom = 1
   #face: Face = 'smile'
   #key = -1
+  #rushStep: number | null = null
+  #cancelRush: (() => void) | null = null
   #drag: Drag | null = null
   #frame: DeskFrame | null = null
   #activeTime = 0
@@ -149,6 +148,8 @@ export class DeskScene {
     this.#cancelDraw = null
     this.#cancelPlantFrame?.()
     this.#cancelPlantFrame = null
+    this.#rushStep = null
+    this.#cancelRush = null
     this.#signs?.stop()
     this.#purr?.dispose()
     this.#purr = null
@@ -259,7 +260,7 @@ export class DeskScene {
       this.#wigglePlant()
       this.#plantSound?.play()
     } else if (part === DeskRole.Mug) {
-      this.#hint(actions.toggleTheme() === 'dark' ? 'nightShift' : 'daylight')
+      this.#startRush()
     } else if (part === DeskRole.Computer) {
       actions.openGame()
     } else if (part === DeskRole.Mouse) {
@@ -268,7 +269,9 @@ export class DeskScene {
   }
 
   hover(part: number) {
-    if (part) this.#hint(hoverHint(part, this.#theme), 1400)
+    const isRushOnMug = part === DeskRole.Mug && this.#isRushing
+
+    if (part && !isRushOnMug) this.#hint(hoverHint(part), 1400)
   }
 
   press(key: string, actions: DeskActions) {
@@ -336,7 +339,15 @@ export class DeskScene {
     const { isPurring, pose } = this.#catAt(now)
 
     this.#plantSwayDrawn = this.#isReduced ? 0 : plantSway(now - this.#plantClickAt)
-    const state = { face: this.#face, time: this.#isReduced ? 0 : this.#activeTime, activeKey: this.#key, plantSway: this.#plantSwayDrawn }
+    const rush = this.#rushStep === null ? null : coffeeRushAt(this.#rushStep)
+    const state = {
+      face: rush?.face ?? this.#face,
+      time: this.#isReduced ? 0 : this.#activeTime,
+      activeKey: rush && rush.key >= 0 ? rush.key : this.#key,
+      plantSway: this.#plantSwayDrawn,
+      steam: rush?.steam ?? [],
+      code: rush?.code ?? null,
+    }
     const isInView = isCatInView({ yaw: camera.yaw, zoom: this.#zoom, scrollAmount: this.#isReduced ? 0 : this.#scrollAmount })
     const frame = this.#paint({ cat: pose, state, camera, signs: { isInView, sign: signOf({ pose, isPurring }), isStill: this.#isReduced } })
 
@@ -390,6 +401,26 @@ export class DeskScene {
       this.#key = -1
       this.#requestDraw()
     }, 240)
+  }
+
+  // The monitor's part; the steam's tail after it does not count.
+  get #isRushing() {
+    return this.#rushStep !== null && this.#rushStep < coffeeRushSteps
+  }
+
+  // A click during the monitor's part is ignored; one during the steam's tail starts a new rush.
+  #startRush() {
+    if (this.#isRushing) return
+    this.#hint('coffee', coffeeRushSteps * coffeeRushStepMs(this.#isReduced))
+    this.#cancelRush?.()
+
+    const show = (step: number) => {
+      this.#rushStep = coffeeRushAt(step) ? step : null
+      this.#requestDraw()
+      this.#cancelRush = this.#rushStep === null ? null : this.#later(() => show(step + 1), coffeeRushStepMs(this.#isReduced))
+    }
+
+    show(0)
   }
 
   #wigglePlant() {

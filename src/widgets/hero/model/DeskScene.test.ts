@@ -7,6 +7,7 @@ import type { Theme } from '@/lib/theme'
 import { caseList } from '@/content'
 import { createCatPetting, DeskRole } from '@/lib/pixel/desk'
 
+import { coffeeRushAt, coffeeRushStepMs, coffeeRushSteps } from './coffeeRush'
 import { plantSwayLimit, plantWiggleMs } from './deskPlant'
 import { DeskScene, deskHoldMs, type DeskActions, type DeskClock, type DeskHint, type DeskPicture, type DeskView } from './DeskScene'
 import { SignQueue, type Release } from './deskSigns'
@@ -120,7 +121,6 @@ const sceneOn = (startTheme: Theme = 'light') => {
     openGame: () => opened.push('game'),
     openCase: (slug: CaseSlug) => opened.push(slug),
     currentCase: 'ai-note-taker',
-    toggleTheme: () => (page.theme = page.theme === 'dark' ? 'light' : 'dark'),
   }
 
   scene.setTheme(startTheme)
@@ -333,7 +333,7 @@ test('the mouse names a part for 1400 ms, any key as the keyboard, and nothing o
     return hint()
   })
 
-  deepEqual(named, ['computer', 'mouse', 'plant', 'mugByDay', 'cat', 'keyboard', 'keyboard', 'keyboard'])
+  deepEqual(named, ['computer', 'mouse', 'plant', 'mug', 'cat', 'keyboard', 'keyboard', 'keyboard'])
   clock.advance(1399)
   equal(hint(), 'keyboard')
   clock.advance(1)
@@ -353,15 +353,91 @@ test('a click on a key lights it for 240 ms and opens the current Case; the keyb
   deepEqual(opened, ['ai-note-taker', 'ai-note-taker'])
 })
 
-test('the mug switches the Theme and says so; the monitor opens the Game window', () => {
-  const { scene, actions, hint, page, opened } = sceneOn()
+const rushEnd = (() => {
+  let step = coffeeRushSteps
+
+  while (coffeeRushAt(step)) step++
+  return step
+})()
+
+test('the mug starts a coffee rush step by step and leaves the Theme alone; a click during it is ignored; the monitor opens the Game window', () => {
+  const { scene, actions, hint, hints, drawn, clock, opened } = sceneOn()
+  const stepMs = coffeeRushStepMs(false)
 
   scene.activate(DeskRole.Mug, actions)
-  deepEqual([page.theme, hint()], ['dark', 'nightShift'])
+  equal(hint(), 'coffee')
+  deepEqual(drawn().state.code, coffeeRushAt(0)!.code)
+  clock.advance(stepMs)
+  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam)
+  equal(drawn().state.activeKey, coffeeRushAt(1)!.key)
+
   scene.activate(DeskRole.Mug, actions)
-  deepEqual([page.theme, hint()], ['light', 'daylight'])
+  equal(hints.filter((name) => name === 'coffee').length, 1)
+  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam, 'no restart')
+  scene.hover(DeskRole.Mug)
+  equal(hint(), 'coffee', 'the mug hover keeps the rush hint')
+
+  clock.advance(stepMs * (coffeeRushSteps - 2))
+  equal(drawn().state.face, 'check')
+  clock.advance(stepMs)
+  deepEqual([drawn().state.face, drawn().state.code, drawn().state.activeKey], ['smile', null, -1])
+  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushSteps)!.steam, 'the steam tail rises on')
+  equal(drawn().cat, 'awake', 'the light Theme stays')
+  scene.hover(DeskRole.Mug)
+  equal(hint(), 'mug', 'in the tail the hover works again')
+
+  clock.advance(stepMs * (rushEnd - coffeeRushSteps))
+  deepEqual(drawn().state.steam, [], 'the steam is gone')
+
+  scene.activate(DeskRole.Mug, actions)
+  deepEqual(drawn().state.steam, coffeeRushAt(0)!.steam, 'a click after the end starts a new rush')
   scene.activate(DeskRole.Computer, actions)
   deepEqual(opened, ['game'])
+})
+
+test('the coffee hint lasts as long as the monitor rush, with or without reduced motion', () => {
+  for (const isReduced of [false, true]) {
+    const { scene, actions, hint, clock } = sceneOn()
+    const rushMs = coffeeRushSteps * coffeeRushStepMs(isReduced)
+
+    scene.setReducedMotion(isReduced)
+    scene.activate(DeskRole.Mug, actions)
+    clock.advance(rushMs - 1)
+    equal(hint(), 'coffee', `reduced: ${isReduced}`)
+    clock.advance(1)
+    equal(hint(), null, `reduced: ${isReduced}`)
+  }
+})
+
+test('a click during the steam tail starts a new rush', () => {
+  const { scene, actions, hints, drawn, clock } = sceneOn()
+  const stepMs = coffeeRushStepMs(false)
+
+  scene.activate(DeskRole.Mug, actions)
+  clock.advance(stepMs * (coffeeRushSteps + 1))
+  scene.activate(DeskRole.Mug, actions)
+  equal(hints.filter((name) => name === 'coffee').length, 2)
+  deepEqual(drawn().state.code, coffeeRushAt(0)!.code)
+  clock.advance(stepMs)
+  deepEqual(drawn().state.code, coffeeRushAt(1)!.code, 'one rush steps on, not two')
+})
+
+test('with reduced motion the coffee rush and its steam tail play the same steps, slower', () => {
+  const { scene, actions, drawn, clock } = sceneOn()
+  const stepMs = coffeeRushStepMs(true)
+
+  scene.setReducedMotion(true)
+  ok(stepMs > coffeeRushStepMs(false))
+  scene.activate(DeskRole.Mug, actions)
+  clock.advance(stepMs - 1)
+  deepEqual(drawn().state.steam, coffeeRushAt(0)!.steam)
+  clock.advance(1)
+  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam)
+  clock.advance(stepMs * (coffeeRushSteps - 1))
+  equal(drawn().state.face, 'smile')
+  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushSteps)!.steam)
+  clock.advance(stepMs * (rushEnd - coffeeRushSteps))
+  deepEqual(drawn().state.steam, [])
 })
 
 test('a click on the cat purrs: the hint says so, a note rises at once and the cat smiles until the session ends', () => {
@@ -502,18 +578,6 @@ test('with reduced motion the clock and the rises stop, and the one still sign s
   equal(rises.length, 2)
 })
 
-test('the mug names the other Theme: night shift by day, last sip by night', () => {
-  const day = sceneOn('light')
-
-  day.scene.hover(DeskRole.Mug)
-  equal(day.hint(), 'mugByDay')
-
-  const night = sceneOn('dark')
-
-  night.scene.hover(DeskRole.Mug)
-  equal(night.hint(), 'mugByNight')
-})
-
 test('dispose leaves no timer, frame or interval, stops the sign queue and ends the Purr session and the plant sound; a new start runs again', () => {
   const { scene, actions, clock, purr, plantSound, hints, pictures, rises, paint } = sceneOn('dark')
 
@@ -522,6 +586,7 @@ test('dispose leaves no timer, frame or interval, stops the sign queue and ends 
   scene.activate(12, actions)
   scene.react({ kind: 'case-focus', slug: 'payment-flow' })
   scene.hover(DeskRole.Mug)
+  scene.activate(DeskRole.Mug, actions)
   scene.dispose()
 
   equal(clock.pending(), 0)

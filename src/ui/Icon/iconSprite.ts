@@ -13,7 +13,6 @@ export const iconSprite = `${catFace('cat', '<path fill="#292438" d="M6 9h2v3H6z
 ${catFace('catPleased', '<path fill="#292438" d="M6 9h2v1H6zM5 10h1v1H5zM8 10h1v1H8zM14 9h2v1h-2zM13 10h1v1h-1zM16 10h1v1h-1zM10 12h2v1h-2zM8 13h1v1H8zM9 14h4v1H9zM13 13h1v1h-1z"/>')}
 ${catFace('catWaiting', '<path fill="#fff1d2" d="M5 8h4v4H5zM13 8h4v4h-4z"/><path fill="#292438" d="M7 8h2v3H7zM15 8h2v3h-2zM10 12h2v1h-2zM10 14h2v1h-2z"/>')}
 ${catFace('catSad', '<path fill="#292438" d="M6 10h2v2H6zM14 10h2v2h-2zM7 7h2v1H7zM5 8h2v1H5zM13 7h2v1h-2zM15 8h2v1h-2zM10 12h2v1h-2zM10 13h2v1h-2zM9 14h1v1H9zM12 14h1v1h-1z"/><path fill="#6fb8f0" d="M6 12h1v2H6z"/>')}
-${catFace('catAsleep', '<path fill="#292438" d="M5 10h1v1H5zM6 11h2v1H6zM8 10h1v1H8zM13 10h1v1h-1zM14 11h2v1h-2zM16 10h1v1h-1zM10 12h2v1h-2zM10 14h2v1h-2z"/>')}
 <symbol id="download" viewBox="0 0 20 20"><path d="M9 1h2v8h2V7h3v2h-2v2h-2v2H8v-2H6V9H4V7h3v2h2zM1 13h2v3h14v-3h2v5H1z"/></symbol>
 <symbol id="email" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M0 3h20v14H0zm3 2h14v1h-2v2h-3v2H8V8H5V6H3zM2 8v7h16V8h-2v2h-3v2H7v-2H4V8Z"/></symbol>
 <symbol id="linkedin" viewBox="0 0 24 24"><path d="M3 2H21Q22 2 22 3V21Q22 22 21 22H3Q2 22 2 21V3Q2 2 3 2ZM5 9V19H8V9ZM6.5 4.2A1.8 1.8 0 1 0 6.5 7.8A1.8 1.8 0 1 0 6.5 4.2ZM10 9V19H13V14Q13 11.6 14.8 11.6Q16 11.6 16 14V19H19V13Q19 8.7 15.8 8.7Q14 8.7 13 10.1V9Z" fill-rule="evenodd"/></symbol>

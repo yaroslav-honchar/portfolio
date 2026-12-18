@@ -20,15 +20,13 @@ export const DESK_HINTS: Record<DeskHint, string> = {
   computer: 'Play a game. I won’t tell your boss',
   mouse: 'Lost? This puts the desk back',
   plant: 'Be nice, it’s still growing',
-  mugByDay: 'Coffee? Night shift is calling',
-  mugByNight: 'Last sip, then it’s morning',
+  mug: 'Coffee? Watch the code fly',
   cat: 'Pet the cat. You know you want to',
   keyboard: 'Every key has a story',
   purr: 'Purr... You’re hired',
   sprout: 'Hello, little sprout!',
-  nightShift: 'Night shift. The cat clocked out',
-  daylight: 'Morning. The cat is back on duty',
+  coffee: 'Coffee in, code out',
   viewReset: 'Good as new',
 }
 
-export const DESK_HINT_FACES: Partial<Record<DeskHint, IconName>> = { purr: 'catPleased', nightShift: 'catAsleep' }
+export const DESK_HINT_FACES: Partial<Record<DeskHint, IconName>> = { purr: 'catPleased' }

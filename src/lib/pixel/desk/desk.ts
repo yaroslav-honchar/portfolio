@@ -56,15 +56,40 @@ export const monitorBounds = { left: -21.75, right: 21.75, bottom: 8.7, top: 40.
 
 export const monitorChin = { left: -14.4, right: 10, bottom: 9.85, top: 13.2, z: 16 } as const
 
+// `line` scrolls the code up by whole lines.
+export type DeskCode = { line: number; isCursorOn: boolean }
+
+// One puff per steam column over the mug: how many cells it has risen, or null for none.
+export type DeskSteam = readonly (number | null)[]
+
 export type DeskState = {
   face?: Face
   time?: number
   activeKey?: number
   screen?: string | null
   plantSway?: number
+  steam?: DeskSteam
+  code?: DeskCode | null
 }
 
-export const buildDesk = (cat: CatPose, { face: mode = 'smile', time = 0, activeKey: active = -1, screen = null, plantSway = 0 }: DeskState = {}): DeskBox[] => {
+// Runs of [column, length, colour] in centimetres from the screen's left edge.
+const codeLines: (readonly [number, number, string])[][] = [
+  [[0, 4, 'coral'], [5, 7, 'sky']],
+  [[2, 9, 'gold']],
+  [[2, 3, 'lilac'], [6, 10, 'leaf']],
+  [[4, 6, 'sky'], [11, 4, 'gold']],
+  [[4, 12, 'leaf']],
+  [[2, 2, 'coral']],
+  [[0, 5, 'lilac'], [6, 5, 'sky']],
+  [[2, 8, 'gold'], [11, 6, 'mint']],
+  [[2, 14, 'leaf']],
+  [[0, 2, 'coral']],
+]
+
+const codeRows = 8
+const steamColumns = [-2.5, 0.5, 2.5]
+
+export const buildDesk = (cat: CatPose, { face: mode = 'smile', time = 0, activeKey: active = -1, screen = null, plantSway = 0, steam = [], code = null }: DeskState = {}): DeskBox[] => {
   const meshes: DeskBox[] = []
   let part = ''
   let role = 0
@@ -144,9 +169,20 @@ export const buildDesk = (cat: CatPose, { face: mode = 'smile', time = 0, active
     for (let i = 0; i < 3; i++) b(-14 + i, 31.5 + i, 18.32, 1, 1, 0.12, 'glint', 2)
     b(-10, 33.5, 18.3, 4, 1, 0.12, 'glint', 2)
     b(11.9, 17.7, 18.3, 3, 0.6, 0.11, '40655f', 2)
-    const face = mode === 'smile' && time % 6800 > 6490 ? blinkFace : bits[mode]
 
-    paint(face, 0, 25.6, 18.5, mode === 'smile' ? 1.04 : 1.42, 'mint', true)
+    if (code) {
+      const rowAt = (row: number) => codeLines[(code.line + row) % codeLines.length]
+
+      for (let row = 0; row < codeRows; row++)
+        for (const [at, length, color] of rowAt(row)) b(-13.5 + at + length / 2, 33 - row * 2, 18.45, length, 1, 0.12, color, 2)
+      const [at, length] = rowAt(codeRows - 1).at(-1)!
+
+      if (code.isCursorOn) b(-13.5 + at + length + 1, 33 - (codeRows - 1) * 2, 18.45, 1, 1.4, 0.12, 'white', 2)
+    } else {
+      const face = mode === 'smile' && time % 6800 > 6490 ? blinkFace : bits[mode]
+
+      paint(face, 0, 25.6, 18.5, mode === 'smile' ? 1.04 : 1.42, 'mint', true)
+    }
   }
 
   b(-16.9, 11.02, 16.1, 4, 1.5, 0.35, 'beige')
@@ -244,6 +280,13 @@ export const buildDesk = (cat: CatPose, { face: mode = 'smile', time = 0, active
   b(mx + 8, 5.7, mz, 2, 5.3, 3, 'lilac')
   b(mx + 6, 3.3, mz, 5, 1.9, 3, 'purple')
   paint(mugSign, mx, 5.4, mz + 5.1, 0.7, 'milk')
+
+  for (const [column, rise] of steam.entries()) {
+    if (rise === null) continue
+    const size = rise < 5 ? 1.4 : 1
+
+    b(mx + steamColumns[column] + (rise >> 1) % 2, 11.5 + rise, mz, size, size, size, rise < 3 ? 'white' : 'foam')
+  }
 
   group('Cat', DeskRole.Cat)
   const { fur, light, stripe, paw } = catColors
