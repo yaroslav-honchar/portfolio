@@ -3,3 +3,7 @@ export class BadRequestException extends Error {
     super(`Invalid fields: ${fields.join(', ')}`)
   }
 }
+
+export class ForbiddenException extends Error {}
+
+export class PayloadTooLargeException extends Error {}
