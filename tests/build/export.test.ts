@@ -107,19 +107,22 @@ test('every Employment has its anchor in Experience', () => {
     if (entry.kind === 'employment') ok(markup.includes(`id="${employmentAnchor(entry.id)}"`), `${entry.company} has no anchor`)
 })
 
-test('prerendered theme-color is the light theme colour', () => {
-  const metas = [...html.matchAll(/<meta name="theme-color" content="([^"]+)"/g)].map((m) => m[1])
+test('prerendered theme-color follows the device theme', () => {
+  const metas = [...html.matchAll(/<meta name="theme-color" ([^>]*?)\/?>/g)].map((m) => m[1])
 
-  deepEqual(metas, [themeColor.light])
+  deepEqual(metas, [
+    `content="${themeColor.light}" media="(prefers-color-scheme: light)"`,
+    `content="${themeColor.dark}" media="(prefers-color-scheme: dark)"`,
+  ])
 })
 
-test('the stored theme is applied by the one next-themes script, before any content, with our key and no system theme', () => {
+test('the stored theme is applied by the one next-themes script, before any content, with our key, following the device until a choice is stored', () => {
   const inlineScripts = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1])
   const readers = inlineScripts.filter((code) => code.includes('localStorage'))
 
   equal(readers.length, 1, 'one inline script reads the stored theme (the hand-written pre-paint script is gone)')
   // Arguments: attribute, storage key, default, forced theme, themes, value map, enableSystem, enableColorScheme.
-  ok(readers[0].endsWith(`("class",${JSON.stringify(themeStorageKey)},${JSON.stringify(defaultTheme)},null,${JSON.stringify(themes)},null,false,false)`), readers[0].slice(-120))
+  ok(readers[0].endsWith(`("class",${JSON.stringify(themeStorageKey)},${JSON.stringify(defaultTheme)},null,${JSON.stringify(themes)},null,true,false)`), readers[0].slice(-120))
   const body = html.slice(html.indexOf('<body'))
 
   ok(body.indexOf(readers[0]) < body.indexOf('<header'), 'the theme script comes before the header')

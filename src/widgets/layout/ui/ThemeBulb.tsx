@@ -3,7 +3,7 @@
 import { useIsHydrated } from '@/hooks/useIsHydrated'
 import { useSiteTheme } from '@/lib/theme'
 
-import { BULB_HIT_BOX_STYLE, BULB_REST_FRAME, BULB_TONE_CLASS } from '../constants/themeBulb'
+import { BULB_HIT_BOX_STYLE, BULB_REST_FRAME, BULB_SHADOW, BULB_TONE_CLASS } from '../constants/themeBulb'
 import { useBulbMotion } from '../hooks/useBulbMotion'
 import { bulbPixel, bulbTones } from '../model/bulbArt'
 
@@ -45,7 +45,7 @@ export const ThemeBulb = () => {
           viewBox={`0 0 ${BULB_REST_FRAME.width} ${BULB_REST_FRAME.height}`}
           width={BULB_REST_FRAME.width * bulbPixel}
           height={BULB_REST_FRAME.height * bulbPixel}
-          style={{ left: BULB_REST_FRAME.left }}
+          style={{ left: BULB_REST_FRAME.left, filter: BULB_SHADOW }}
         >
           {bulbTones.map((tone) => (
             <path key={tone} ref={pathRef(tone)} className={BULB_TONE_CLASS[tone]} d={BULB_REST_FRAME.paths[tone]} />

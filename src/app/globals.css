@@ -121,8 +121,8 @@
 }
 @layer base{
 *{box-sizing:border-box}
-html{--bg:#fff9ed;--ink:#272437;--secondary:#534e5e;--accent:#ff7545;--border:#2a2636;--dots:#60481f18;--pad:#fffef5;--line:#27243742;--faint:#eae0cb;--focus:#4174ec;--scrim:#18142a8c;--bulb-line:#272437;--bulb-metal:#c9bcc9;--bulb-metal-shade:#8f7f8f;--bulb-glass:#ffe18e;--bulb-shine:#fffdf3;--bulb-filament:#ff7545;--bulb-halo:#ffd36b;--bulb-ray:#ff9941;--note:#df5729;--mono:'SFMono-Regular','Menlo','Consolas','Liberation Mono',monospace;--sans:'Avenir Next','Helvetica Neue',Arial,sans-serif;scroll-padding-top:6rem;scroll-behavior:smooth;color-scheme:light}
-html.dark{--focus:#4a7ef0;--note:#ff7545;--scrim:#05040ac4;--bulb-line:#d7cde0;--bulb-metal:#7d7690;--bulb-metal-shade:#4f4a63;--bulb-glass:#35324a;--bulb-shine:#4a465f;--bulb-filament:#6f6478;--bg:#1e1e2d;--ink:#fff5da;--secondary:#d7cde0;--border:#171527;--dots:#f4cba414;--pad:#343145;--line:#fff3dc4d;--faint:#343344;color-scheme:dark}
+html{--bg:#fff9ed;--ink:#272437;--secondary:#534e5e;--accent:#ff7545;--border:#2a2636;--dots:#60481f18;--pad:#fffef5;--line:#27243742;--faint:#eae0cb;--focus:#4174ec;--scrim:#18142a8c;--bulb-line:#272437;--bulb-metal:#c9bcc9;--bulb-metal-shade:#8f7f8f;--bulb-glass:#ffe18e;--bulb-shine:#fffdf3;--bulb-filament:#ff7545;--bulb-halo:#ffd36b;--bulb-ray:#ff9941;--bulb-shadow:#27243740;--note:#df5729;--mono:'SFMono-Regular','Menlo','Consolas','Liberation Mono',monospace;--sans:'Avenir Next','Helvetica Neue',Arial,sans-serif;scroll-padding-top:6rem;scroll-behavior:smooth;color-scheme:light}
+html.dark{--focus:#4a7ef0;--note:#ff7545;--scrim:#05040ac4;--bulb-line:#d7cde0;--bulb-metal:#7d7690;--bulb-metal-shade:#4f4a63;--bulb-glass:#35324a;--bulb-shine:#4a465f;--bulb-filament:#6f6478;--bulb-shadow:#05040a99;--bg:#1e1e2d;--ink:#fff5da;--secondary:#d7cde0;--border:#171527;--dots:#f4cba414;--pad:#343145;--line:#fff3dc4d;--faint:#343344;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
 button{border:none;background:none;padding:0}

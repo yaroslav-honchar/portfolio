@@ -15,7 +15,7 @@ export const SiteThemeProvider = ({ children }: SiteThemeProviderProps) => {
       storageKey={themeStorageKey}
       themes={themes}
       defaultTheme={defaultTheme}
-      enableSystem={false}
+      enableSystem
       enableColorScheme={false}
     >
       {children}

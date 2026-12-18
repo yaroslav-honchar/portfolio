@@ -2,7 +2,8 @@ export type Theme = 'light' | 'dark'
 
 export const themes: Theme[] = ['light', 'dark']
 
-export const defaultTheme: Theme = 'light'
+// With no stored choice the page follows the device (`prefers-color-scheme`).
+export const defaultTheme = 'system'
 
 export const themeStorageKey = 'yh-theme'
 
