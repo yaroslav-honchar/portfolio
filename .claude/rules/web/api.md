@@ -1,0 +1,31 @@
+---
+paths:
+  - "src/app/api/**"
+  - "src/contracts/**"
+---
+
+# Server code — `src/app/api/<name>/`
+
+Engineer, 2026-12-17: Next routing as is, one folder per endpoint, small classes wired by hand in the module. No DI library. What every endpoint shares lies in `src/app/api/`.
+
+```
+src/app/api/
+├── config.service.ts         the only reader of process.env: get / getOrThrow
+├── errors.ts                 the exceptions a controller throws (BadRequestException)
+├── exception.filter.ts       withExceptionFilter: the only place that turns errors into answers
+├── logger.ts                 console with a namespace
+└── contact/
+    ├── route.ts              export const POST = withExceptionFilter((request) => contactModule.controller.post(request))
+    ├── contact.module.ts     builds the objects once and wires them
+    ├── contact.controller.ts the successful path: parse with the contract schema, call the service, answer
+    └── smtp-mailer.service.ts
+```
+
+- `route.ts` exports only route handlers and segment config — anything else breaks the build.
+- The controller throws; it never builds an error answer or catches a service's error. A new kind of error answer gets its exception and its branch in the filter.
+- Answers have the types of `src/contracts/api.response.ts`. An unexpected error is 500 without details; the details go to the log.
+- Services own the work and know nothing about `Request` / `Response`.
+- Request bodies are validated with the schema from `src/contracts/` (shared with the client form); the server never trusts that the client validated.
+- `import 'server-only'` in every file that holds secrets or Node-only libraries (Next resolves it; no package install).
+- Rate limiting is not in code: the Vercel WAF rule on `/api/contact` does it (engineer sets it up). Same-origin only: no CORS headers, no `proxy.ts` until several routes share logic.
+- Tests: the controller inside the filter with a fake service (every answer), services where they compute something.
