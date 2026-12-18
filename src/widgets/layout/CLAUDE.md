@@ -10,6 +10,7 @@ The page's frame: header with the Menu panel, footer, skip link, providers. This
 
 - `model/bulbSwing.ts`: `Swing` (`angle` rad, positive right; `velocity` rad/s), `atRest`, `swingRules` (`maxAngle` 30°, `naturalPeriod`, `damping`, `pushSpeed`, `restSize`, `maxStep`, `maxElapsed`), `pushSwing(swing, direction)`, `holdSwing(angle)`, `releaseSwing(angle, velocity)`, `stepSwing(swing, seconds)`, `isAtRest(swing)`.
 - `model/bulbArt.ts`: `bulbFrame(angle)` → `BulbFrame` (`width`, `height`, `left` CSS px from the cord's centre line, SVG `paths` per `BulbTone`; cached by snapped angle, read only), `snapAngle(angle)`, `bulbCord` (art px), `bulbHitArea` (`top`, `height`, and `pointer` / `touch` `left` and `width`, CSS px from the cord's top centre), `bulbReach` (CSS px), `bulbPixel` (2 CSS px), `bulbTones`, type `BulbTone`.
+- `index.ts` re-exports `bulbFrame`, `bulbCord`, `bulbPixel`, `bulbReach`, `bulbTones` and `BulbTone` for the icons (`src/app/bulbIcon.tsx`, which colours the tones with literals copied from the lit `--bulb-*` tokens: ImageResponse reads no CSS). A change to the art changes the icons too; a change to the `--bulb-*` colours must be copied there.
 - `model/BulbMotion.ts`: class `BulbMotion(paint: (angle) => void)` with `push`, `press`, `move`, `release`, `isSwitchClick(detail)`, `setReducedMotion`, `swing`, `dispose`; `clickSlop`.
 
 ## Dependencies

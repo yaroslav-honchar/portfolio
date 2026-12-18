@@ -10,6 +10,6 @@ export const pageMeta = ({ name, title, description }: Pick<Profile, 'name' | 't
     description,
     alternates: { canonical: '/' },
     openGraph: { type: 'website', url: '/', title: pageTitle, description },
-    twitter: { card: 'summary', title: pageTitle, description },
+    twitter: { card: 'summary_large_image', title: pageTitle, description },
   } satisfies Metadata
 }

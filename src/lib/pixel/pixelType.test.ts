@@ -127,3 +127,18 @@ test('the controls hint glyphs are 9 rows high, no wider than 7, and the arrows 
   deepEqual(flipped, cellsOf('↓'))
   equal(partsOf(cellsOf('/')).length, 1)
 })
+
+test('the console prompt > sits on the lowercase rows, 9 rows high, and points right as one stroke', () => {
+  const { height, width } = pixelWord('>')
+  const cells = [...cellsOf('>')].map((cell) => cell.split(',').map(Number))
+  const rows = cells.map(([, y]) => y)
+
+  equal(height, 9)
+  ok(width <= 7, `">" is ${width} columns wide`)
+  equal(Math.min(...rows), 2)
+  equal(Math.max(...rows), 8)
+  equal(partsOf(cellsOf('>')).length, 1)
+  const tip = Math.max(...cells.map(([x]) => x))
+
+  deepEqual(cells.filter(([x]) => x === tip).map(([, y]) => y), [5])
+})

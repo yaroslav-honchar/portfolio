@@ -358,6 +358,9 @@ export type DeskCamera = {
   readonly dy: number
 }
 
+// The view the hero's desk rests at; the share image keeps its pitch and turns the desk to the front.
+export const deskHomeCamera: DeskCamera = { yaw: 0.46, pitch: 0.405, zoom: 1, dx: 0, dy: 0 }
+
 export type DeskPose = {
   readonly camera: DeskCamera
   readonly canvas: { readonly width: number; readonly height: number }

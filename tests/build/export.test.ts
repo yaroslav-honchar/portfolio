@@ -146,7 +146,7 @@ test('title, description, Open Graph and Twitter tags appear once each and carry
   deepEqual(metaContents('og:title'), [meta.title])
   deepEqual(metaContents('og:description'), [meta.description])
   deepEqual(metaContents('og:type'), ['website'])
-  deepEqual(metaContents('twitter:card'), ['summary'])
+  deepEqual(metaContents('twitter:card'), ['summary_large_image'])
   deepEqual(metaContents('twitter:title'), [meta.title])
   deepEqual(metaContents('twitter:description'), [meta.description])
 })
@@ -161,17 +161,73 @@ test('the canonical link and og:url name the same site address once', () => {
   deepEqual(metaContents('og:url'), [builtSiteUrl])
 })
 
-test('the link preview carries no image, no other URL and no phone number', () => {
-  const previewTags = [...head.matchAll(/<meta [^>]*(?:property="og:|name="twitter:)[^>]*>/g)].map(([tag]) => tag).filter((tag) => !tag.includes('og:url'))
+test('the link preview names no URL off the site and no phone number', () => {
+  const origin = new URL(builtSiteUrl).origin
+  const previewTags = [...head.matchAll(/<meta [^>]*(?:property="og:|name="twitter:)[^>]*>/g)].map(([tag]) => tag)
 
   ok(previewTags.length > 0, 'no preview tags in the head')
 
   for (const tag of previewTags) {
-    doesNotMatch(tag, /image|og:url|https?:|www\.|\.(?:dev|com|app)\b/i, tag)
+    const content = tag.match(/content="([^"]*)"/)?.[1] ?? ''
+    const isUrl = /(?:og:url|og:image|twitter:image)"/.test(tag)
+
+    if (isUrl) equal(new URL(content).origin, origin, tag)
+    else doesNotMatch(content, /https?:|www\.|\.(?:dev|com|app)\b/i, tag)
     doesNotMatch(tag, /\+?\d[\d\s().-]{7,}\d/, `${tag} holds a phone-like number`)
   }
+})
 
-  doesNotMatch(head, /og:image|twitter:image/)
+// `.body` is the file Next writes for a prerendered route handler or image.
+const pngSize = (route: string) => {
+  const bytes = readFileSync(new URL(`../../.next/server/app/${route}.body`, import.meta.url))
+
+  equal(bytes.subarray(1, 4).toString(), 'PNG', `${route} is not a PNG`)
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+}
+
+test('the share image is a 1200×630 PNG on the site, named once for Open Graph and once for Twitter, with alt text', () => {
+  const [image] = metaContents('og:image')
+  const url = new URL(image ?? '')
+
+  equal(url.origin, new URL(builtSiteUrl).origin)
+  equal(url.pathname, '/opengraph-image')
+  deepEqual(metaContents('twitter:image'), [image])
+  deepEqual([metaContents('og:image:width'), metaContents('og:image:height'), metaContents('og:image:type')], [['1200'], ['630'], ['image/png']])
+  ok(metaContents('og:image:alt')[0]?.includes(profile.name), 'the image alt does not name the Profile')
+  deepEqual(pngSize('opengraph-image'), { width: 1200, height: 630 })
+})
+
+test('the head links the bulb icons as PNG files and the manifest, and no data: favicon is left', () => {
+  const links = [...head.matchAll(/<link ([^>]*)\/?>/g)].map(([, attributes]) => attributes)
+  const iconLinks = links.filter((attributes) => /rel="(?:icon|apple-touch-icon)"/.test(attributes))
+  const described = iconLinks.map((attributes) => [attributes.match(/rel="([^"]*)"/)?.[1], attributes.match(/href="\/([\w-]+)\?/)?.[1], attributes.match(/sizes="([^"]*)"/)?.[1], attributes.match(/type="([^"]*)"/)?.[1]])
+
+  deepEqual(described, [
+    ['icon', 'icon', '32x32', 'image/png'],
+    ['icon', 'icon1', '48x48', 'image/png'],
+    ['apple-touch-icon', 'apple-icon', '180x180', 'image/png'],
+  ])
+
+  for (const [, route, sizes] of described) {
+    const { width, height } = pngSize(route!)
+
+    equal(`${width}x${height}`, sizes)
+  }
+
+  ok(links.some((attributes) => attributes.includes('rel="manifest" href="/manifest.webmanifest"')), 'no manifest link')
+  doesNotMatch(head, /href="data:/)
+})
+
+test('the manifest names the Profile, starts at the root in the browser and lists the bulb icons', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../.next/server/app/manifest.webmanifest.body', import.meta.url), 'utf8'))
+
+  equal(manifest.name, profile.name)
+  equal(manifest.short_name, profile.name)
+  equal(manifest.start_url, '/')
+  equal(manifest.display, 'browser')
+  ok(Object.values<string>(themeColor).includes(manifest.theme_color))
+  ok(Object.values<string>(themeColor).includes(manifest.background_color))
+  deepEqual(manifest.icons.map(({ src }: { src: string }) => src), ['/icon', '/icon1', '/apple-icon'])
 })
 
 const chunksDir = new URL('../../.next/static/chunks/', import.meta.url)

@@ -28,7 +28,7 @@ test('Open Graph and Twitter repeat the title and description; the canonical and
 
   deepEqual(meta.openGraph, { type: 'website', url: '/', title: meta.title, description: meta.description })
   deepEqual(meta.alternates, { canonical: '/' })
-  deepEqual(meta.twitter, { card: 'summary', title: meta.title, description: meta.description })
+  deepEqual(meta.twitter, { card: 'summary_large_image', title: meta.title, description: meta.description })
   deepEqual(Object.keys(meta).sort(), ['alternates', 'description', 'openGraph', 'title', 'twitter'])
 })
 

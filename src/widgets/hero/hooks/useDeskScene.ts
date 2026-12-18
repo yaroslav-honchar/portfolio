@@ -6,7 +6,7 @@ import { createPlantSound, createTypingSound } from '@/lib/audio'
 import { createPurrSession, createWebAudioPurr } from '@/lib/audio/purr'
 import { useGameWindow } from '@/lib/gameWindow'
 import { subscribeToHeroEvents } from '@/lib/heroEvents'
-import { buildDesk, createCatPetting, paintDesk } from '@/lib/pixel/desk'
+import { buildDesk, createCatPetting, deskHomeCamera, paintDesk } from '@/lib/pixel/desk'
 import { useSiteTheme } from '@/lib/theme'
 
 import type { DeskSignsController } from './useSignRelease'
@@ -25,7 +25,7 @@ type UseDeskSceneOptions = DeskElements & {
 }
 
 const DESK_VIEW: DeskView = {
-  home: { yaw: 0.46, pitch: 0.405 },
+  home: { yaw: deskHomeCamera.yaw, pitch: deskHomeCamera.pitch },
   yaw: [-1.04, 1.13],
   pitch: [0.18, 0.62],
 }
