@@ -1,46 +1,53 @@
 import { deepEqual, equal, ok } from 'node:assert/strict'
 import { test } from 'vitest'
 
-import { coffeeRushAt, coffeeRushStepMs, coffeeRushSteps } from './coffeeRush'
+import { coffeeRushAt, coffeeRushChanges, coffeeRushMs } from './coffeeRush'
 
-const frames = Array.from({ length: 60 }, (_, step) => coffeeRushAt(step)).filter((frame) => frame !== null)
-const monitor = frames.slice(0, coffeeRushSteps)
-const tail = frames.slice(coffeeRushSteps)
+const keystrokeMs = [6, 85, 391, 457, 531, 614, 680, 774, 1127, 1415, 1498, 1567, 1668, 1764, 1861]
 
-test('the monitor runs code up with a blinking cursor and typed keys, then shows a done mark', () => {
-  const typing = monitor.filter(({ code }) => code)
+const frames = coffeeRushChanges.map((ms) => ({ ms, frame: coffeeRushAt(ms) }))
+const monitor = frames.filter(({ ms }) => ms < coffeeRushMs)
+const steamSteps = frames.filter(({ ms }) => ms % 110 === 0)
+
+test('each key press and new code line falls on a keystroke of the typing recording, one press per keystroke', () => {
+  const presses = monitor.filter(({ frame }, index) => frame!.key >= 0 && (monitor[index - 1]?.frame!.key ?? -1) !== frame!.key)
+  const newLines = monitor.filter(({ frame }, index) => frame!.code && frame!.code.line !== monitor[index - 1]?.frame!.code?.line)
+
+  deepEqual(presses.map(({ ms }) => ms), keystrokeMs)
+  deepEqual(newLines.map(({ ms }) => ms), [0, ...keystrokeMs], 'the first line shows at the start, then one per keystroke')
+  ok(presses.every(({ frame }, index) => frame!.key !== presses[index - 1]?.frame!.key), 'a new key at every keystroke')
+})
+
+test('the code runs up with a blinking cursor, then the done mark holds until the monitor part ends', () => {
+  const typing = monitor.filter(({ frame }) => frame!.code)
   const done = monitor.slice(typing.length)
 
-  deepEqual(typing.map(({ code }) => code!.line), typing.map((_, step) => step), 'one line up per step')
-  ok(typing.some(({ code }) => code!.isCursorOn) && typing.some(({ code }) => !code!.isCursorOn))
-  ok(typing.every(({ key }, step) => key >= 0 && key !== typing[step - 1]?.key), 'a new key every step')
-  ok(done.length > 0 && done.every(({ face, key, code }) => face === 'check' && key === -1 && code === null))
+  ok(typing.some(({ frame }) => frame!.code!.isCursorOn) && typing.some(({ frame }) => !frame!.code!.isCursorOn))
+  ok(done.length > 0 && done.every(({ frame }) => frame!.face === 'check' && frame!.key === -1 && frame!.code === null))
+  ok(done[0].ms > keystrokeMs.at(-1)!, 'the done mark comes after the last keystroke')
+  ok(coffeeRushMs >= 2000 && coffeeRushMs <= 3000, `${coffeeRushMs} ms`)
   equal(coffeeRushAt(-1), null)
 })
 
-test('the steam puffs rise one cell a step from the mug', () => {
-  ok(monitor.every(({ steam }) => steam.some((rise) => rise !== null)))
-  deepEqual(monitor[0].steam, [0, null, null], 'the first puff starts at the mug')
+test('the steam puffs rise one cell a steam step from the mug', () => {
+  ok(monitor.every(({ frame }) => frame!.steam.some((rise) => rise !== null)))
+  deepEqual(coffeeRushAt(0)!.steam, [0, null, null], 'the first puff starts at the mug')
 
-  for (const [step, { steam }] of frames.entries())
-    steam.forEach((rise, column) => {
-      const before = frames[step - 1]?.steam[column]
+  for (const [step, { frame }] of steamSteps.entries())
+    frame?.steam.forEach((rise, column) => {
+      const before = steamSteps[step - 1]?.frame?.steam[column]
 
       if (rise !== null && rise > 0) equal(before, rise - 1, `step ${step}, column ${column}`)
     })
 })
 
 test('after the monitor the steam tail only lets the puffs in the air rise out, then the rush ends empty', () => {
+  const tail = frames.filter(({ ms, frame }) => ms >= coffeeRushMs && frame)
+
   ok(tail.length > 0)
-  ok(tail.every(({ code, face, key }) => code === null && face === null && key === -1), 'steam only')
-  ok(tail.every(({ steam }) => steam.every((rise) => rise !== 0)), 'no new puffs')
-  ok(tail.at(-1)!.steam.some((rise) => rise !== null))
-  equal(coffeeRushAt(frames.length), null)
-})
-
-test('the monitor part lasts about 1.5 to 2 s, and longer with reduced motion', () => {
-  const ms = coffeeRushSteps * coffeeRushStepMs(false)
-
-  ok(ms >= 1500 && ms <= 2000, `${ms} ms`)
-  ok(coffeeRushStepMs(true) > coffeeRushStepMs(false))
+  ok(tail.every(({ frame }) => frame!.code === null && frame!.face === null && frame!.key === -1), 'steam only')
+  ok(tail.every(({ frame }) => frame!.steam.every((rise) => rise !== 0)), 'no new puffs')
+  equal(frames.at(-1)!.frame, null, 'the last change ends the rush')
+  ok(frames.slice(0, -1).every(({ frame }) => frame), 'nothing ends it earlier')
+  ok(coffeeRushChanges.every((ms, index) => index === 0 || ms > coffeeRushChanges[index - 1]), 'in order, no repeats')
 })

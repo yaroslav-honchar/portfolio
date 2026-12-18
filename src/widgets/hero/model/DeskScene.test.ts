@@ -7,7 +7,7 @@ import type { Theme } from '@/lib/theme'
 import { caseList } from '@/content'
 import { createCatPetting, DeskRole } from '@/lib/pixel/desk'
 
-import { coffeeRushAt, coffeeRushStepMs, coffeeRushSteps } from './coffeeRush'
+import { coffeeRushAt, coffeeRushChanges, coffeeRushMs } from './coffeeRush'
 import { plantSwayLimit, plantWiggleMs } from './deskPlant'
 import { DeskScene, deskHoldMs, type DeskActions, type DeskClock, type DeskHint, type DeskPicture, type DeskView } from './DeskScene'
 import { SignQueue, type Release } from './deskSigns'
@@ -87,6 +87,7 @@ const sceneOn = (startTheme: Theme = 'light') => {
   const page = { theme: startTheme, isHidden: false }
   const purr = fakePurr(clock.now)
   const plantSound = { plays: 0, isDisposed: false }
+  const typingSound = { plays: 0, isDisposed: false }
   const pictures: DeskPicture[] = []
   const hints: (DeskHint | null)[] = []
   const rises: Release[] = []
@@ -102,6 +103,10 @@ const sceneOn = (startTheme: Theme = 'light') => {
     createPlantSound: () => ({
       play: () => void plantSound.plays++,
       dispose: () => void (plantSound.isDisposed = true),
+    }),
+    createTypingSound: () => ({
+      play: () => void typingSound.plays++,
+      dispose: () => void (typingSound.isDisposed = true),
     }),
     createPetting: createCatPetting,
     signs: {
@@ -132,7 +137,7 @@ const sceneOn = (startTheme: Theme = 'light') => {
     return pictures.at(-1)!
   }
 
-  return { scene, clock, page, purr, plantSound, pictures, hints, rises, opened, signs, ids, paint, actions, drawn, hint: () => hints.at(-1) ?? null }
+  return { scene, clock, page, purr, plantSound, typingSound, pictures, hints, rises, opened, signs, ids, paint, actions, drawn, hint: () => hints.at(-1) ?? null }
 }
 
 test('a drag past 6 px turns the desk within its limits, and releasing it is no click', () => {
@@ -353,44 +358,44 @@ test('a click on a key lights it for 240 ms and opens the current Case; the keyb
   deepEqual(opened, ['ai-note-taker', 'ai-note-taker'])
 })
 
-const rushEnd = (() => {
-  let step = coffeeRushSteps
+const rushEndMs = coffeeRushChanges.at(-1)!
+const [firstKeyMs, secondKeyMs] = coffeeRushChanges.filter((ms) => (coffeeRushAt(ms)?.key ?? -1) >= 0)
 
-  while (coffeeRushAt(step)) step++
-  return step
-})()
-
-test('the mug starts a coffee rush step by step and leaves the Theme alone; a click during it is ignored; the monitor opens the Game window', () => {
-  const { scene, actions, hint, hints, drawn, clock, opened } = sceneOn()
-  const stepMs = coffeeRushStepMs(false)
+test('the mug starts a coffee rush on the typing sound and leaves the Theme alone; a click during it is ignored; the monitor opens the Game window', () => {
+  const { scene, actions, hint, hints, drawn, clock, opened, typingSound } = sceneOn()
 
   scene.activate(DeskRole.Mug, actions)
   equal(hint(), 'coffee')
+  equal(typingSound.plays, 1)
   deepEqual(drawn().state.code, coffeeRushAt(0)!.code)
-  clock.advance(stepMs)
-  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam)
-  equal(drawn().state.activeKey, coffeeRushAt(1)!.key)
+  clock.advance(firstKeyMs - 1)
+  equal(drawn().state.activeKey, -1)
+  clock.advance(1)
+  equal(drawn().state.activeKey, coffeeRushAt(firstKeyMs)!.key, 'the key lights on the keystroke')
+  deepEqual(drawn().state.code, coffeeRushAt(firstKeyMs)!.code)
 
   scene.activate(DeskRole.Mug, actions)
   equal(hints.filter((name) => name === 'coffee').length, 1)
-  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam, 'no restart')
+  equal(typingSound.plays, 1, 'an ignored click plays nothing new')
+  deepEqual(drawn().state.code, coffeeRushAt(firstKeyMs)!.code, 'no restart')
   scene.hover(DeskRole.Mug)
   equal(hint(), 'coffee', 'the mug hover keeps the rush hint')
 
-  clock.advance(stepMs * (coffeeRushSteps - 2))
+  clock.advance(coffeeRushMs - 1 - firstKeyMs)
   equal(drawn().state.face, 'check')
-  clock.advance(stepMs)
+  clock.advance(1)
   deepEqual([drawn().state.face, drawn().state.code, drawn().state.activeKey], ['smile', null, -1])
-  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushSteps)!.steam, 'the steam tail rises on')
+  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushMs)!.steam, 'the steam tail rises on')
   equal(drawn().cat, 'awake', 'the light Theme stays')
   scene.hover(DeskRole.Mug)
   equal(hint(), 'mug', 'in the tail the hover works again')
 
-  clock.advance(stepMs * (rushEnd - coffeeRushSteps))
+  clock.advance(rushEndMs - coffeeRushMs)
   deepEqual(drawn().state.steam, [], 'the steam is gone')
 
   scene.activate(DeskRole.Mug, actions)
   deepEqual(drawn().state.steam, coffeeRushAt(0)!.steam, 'a click after the end starts a new rush')
+  equal(typingSound.plays, 2)
   scene.activate(DeskRole.Computer, actions)
   deepEqual(opened, ['game'])
 })
@@ -398,45 +403,40 @@ test('the mug starts a coffee rush step by step and leaves the Theme alone; a cl
 test('the coffee hint lasts as long as the monitor rush, with or without reduced motion', () => {
   for (const isReduced of [false, true]) {
     const { scene, actions, hint, clock } = sceneOn()
-    const rushMs = coffeeRushSteps * coffeeRushStepMs(isReduced)
 
     scene.setReducedMotion(isReduced)
     scene.activate(DeskRole.Mug, actions)
-    clock.advance(rushMs - 1)
+    clock.advance(coffeeRushMs - 1)
     equal(hint(), 'coffee', `reduced: ${isReduced}`)
     clock.advance(1)
     equal(hint(), null, `reduced: ${isReduced}`)
   }
 })
 
-test('a click during the steam tail starts a new rush', () => {
-  const { scene, actions, hints, drawn, clock } = sceneOn()
-  const stepMs = coffeeRushStepMs(false)
+test('a click during the steam tail starts a new rush and restarts the typing sound', () => {
+  const { scene, actions, hints, drawn, clock, typingSound } = sceneOn()
 
   scene.activate(DeskRole.Mug, actions)
-  clock.advance(stepMs * (coffeeRushSteps + 1))
+  clock.advance(coffeeRushMs + 110)
   scene.activate(DeskRole.Mug, actions)
   equal(hints.filter((name) => name === 'coffee').length, 2)
+  equal(typingSound.plays, 2)
   deepEqual(drawn().state.code, coffeeRushAt(0)!.code)
-  clock.advance(stepMs)
-  deepEqual(drawn().state.code, coffeeRushAt(1)!.code, 'one rush steps on, not two')
+  clock.advance(secondKeyMs)
+  equal(drawn().state.activeKey, coffeeRushAt(secondKeyMs)!.key, 'one rush steps on, not two')
 })
 
-test('with reduced motion the coffee rush and its steam tail play the same steps, slower', () => {
+test('with reduced motion the coffee rush and its steam tail keep the typing tempo', () => {
   const { scene, actions, drawn, clock } = sceneOn()
-  const stepMs = coffeeRushStepMs(true)
 
   scene.setReducedMotion(true)
-  ok(stepMs > coffeeRushStepMs(false))
   scene.activate(DeskRole.Mug, actions)
-  clock.advance(stepMs - 1)
-  deepEqual(drawn().state.steam, coffeeRushAt(0)!.steam)
-  clock.advance(1)
-  deepEqual(drawn().state.steam, coffeeRushAt(1)!.steam)
-  clock.advance(stepMs * (coffeeRushSteps - 1))
+  clock.advance(firstKeyMs)
+  equal(drawn().state.activeKey, coffeeRushAt(firstKeyMs)!.key)
+  clock.advance(coffeeRushMs - firstKeyMs)
   equal(drawn().state.face, 'smile')
-  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushSteps)!.steam)
-  clock.advance(stepMs * (rushEnd - coffeeRushSteps))
+  deepEqual(drawn().state.steam, coffeeRushAt(coffeeRushMs)!.steam)
+  clock.advance(rushEndMs - coffeeRushMs)
   deepEqual(drawn().state.steam, [])
 })
 
@@ -578,8 +578,8 @@ test('with reduced motion the clock and the rises stop, and the one still sign s
   equal(rises.length, 2)
 })
 
-test('dispose leaves no timer, frame or interval, stops the sign queue and ends the Purr session and the plant sound; a new start runs again', () => {
-  const { scene, actions, clock, purr, plantSound, hints, pictures, rises, paint } = sceneOn('dark')
+test('dispose leaves no timer, frame or interval, stops the sign queue and ends the Purr session and both short sounds; a new start runs again', () => {
+  const { scene, actions, clock, purr, plantSound, typingSound, hints, pictures, rises, paint } = sceneOn('dark')
 
   scene.activate(DeskRole.Cat, actions)
   scene.activate(DeskRole.Plant, actions)
@@ -592,6 +592,7 @@ test('dispose leaves no timer, frame or interval, stops the sign queue and ends 
   equal(clock.pending(), 0)
   equal(purr.isDisposed, true)
   equal(plantSound.isDisposed, true)
+  equal(typingSound.isDisposed, true)
   const counts = [hints.length, pictures.length, rises.length]
 
   clock.advance(60_000)

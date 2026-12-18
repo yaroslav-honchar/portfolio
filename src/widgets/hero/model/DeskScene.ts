@@ -1,5 +1,5 @@
 import type { CaseSlug } from '@/content'
-import type { PlantSound } from '@/lib/audio'
+import type { PlantSound, ShortSound } from '@/lib/audio'
 import type { PurrSession } from '@/lib/audio/purr'
 import type { HeroEvent } from '@/lib/heroEvents'
 import type { Theme } from '@/lib/theme'
@@ -7,7 +7,7 @@ import type { Theme } from '@/lib/theme'
 import { caseList } from '@/content'
 import { canClockPause, catPose, DeskRole, type CatPetting, type CatPose, type DeskCamera, type DeskFrame, type DeskState, type Face } from '@/lib/pixel/desk'
 
-import { coffeeRushAt, coffeeRushStepMs, coffeeRushSteps } from './coffeeRush'
+import { coffeeRushAt, coffeeRushChanges, coffeeRushMs } from './coffeeRush'
 import { plantSway, plantWiggleMs } from './deskPlant'
 import { deskReaction } from './deskReaction'
 import { isCatInView, signOf, type Release, type SignClock, type SignKind, type SignQueueDeps } from './deskSigns'
@@ -50,6 +50,7 @@ export type DeskSceneDeps = {
   view: DeskView
   createPurr: () => PurrSession
   createPlantSound: () => PlantSound
+  createTypingSound: () => ShortSound
   createPetting: () => CatPetting
   signs: DeskSigns
   onHint: (hint: DeskHint | null) => void
@@ -89,7 +90,7 @@ export class DeskScene {
   #zoom = 1
   #face: Face = 'smile'
   #key = -1
-  #rushStep: number | null = null
+  #rushMs: number | null = null
   #cancelRush: (() => void) | null = null
   #drag: Drag | null = null
   #frame: DeskFrame | null = null
@@ -104,6 +105,7 @@ export class DeskScene {
   #plantSwayDrawn = 0
   #purr: PurrSession | null = null
   #plantSound: PlantSound | null = null
+  #typingSound: ShortSound | null = null
   #paint: DeskPainter | null = null
   #signs: ReturnType<DeskSigns['queue']> | null = null
   readonly #timers = new Set<() => void>()
@@ -124,11 +126,12 @@ export class DeskScene {
   }
 
   start(paint: DeskPainter) {
-    const { clock, createPurr, createPlantSound, signs } = this.#deps
+    const { clock, createPurr, createPlantSound, createTypingSound, signs } = this.#deps
 
     this.#paint = paint
     this.#purr = createPurr()
     this.#plantSound = createPlantSound()
+    this.#typingSound = createTypingSound()
     this.#signs ??= signs.queue({
       signAt: (now) => signOf(this.#catAt(now)),
       onRelease: (release) => {
@@ -148,13 +151,15 @@ export class DeskScene {
     this.#cancelDraw = null
     this.#cancelPlantFrame?.()
     this.#cancelPlantFrame = null
-    this.#rushStep = null
+    this.#rushMs = null
     this.#cancelRush = null
     this.#signs?.stop()
     this.#purr?.dispose()
     this.#purr = null
     this.#plantSound?.dispose()
     this.#plantSound = null
+    this.#typingSound?.dispose()
+    this.#typingSound = null
     this.#paint = null
   }
 
@@ -339,7 +344,7 @@ export class DeskScene {
     const { isPurring, pose } = this.#catAt(now)
 
     this.#plantSwayDrawn = this.#isReduced ? 0 : plantSway(now - this.#plantClickAt)
-    const rush = this.#rushStep === null ? null : coffeeRushAt(this.#rushStep)
+    const rush = this.#rushMs === null ? null : coffeeRushAt(this.#rushMs)
     const state = {
       face: rush?.face ?? this.#face,
       time: this.#isReduced ? 0 : this.#activeTime,
@@ -405,19 +410,27 @@ export class DeskScene {
 
   // The monitor's part; the steam's tail after it does not count.
   get #isRushing() {
-    return this.#rushStep !== null && this.#rushStep < coffeeRushSteps
+    return this.#rushMs !== null && this.#rushMs < coffeeRushMs
   }
 
   // A click during the monitor's part is ignored; one during the steam's tail starts a new rush.
+  // Each change is timed from the start, so the keys keep in step with the typing recording.
   #startRush() {
     if (this.#isRushing) return
-    this.#hint('coffee', coffeeRushSteps * coffeeRushStepMs(this.#isReduced))
+    const { clock } = this.#deps
+    const startedAt = clock.now()
+
+    this.#hint('coffee', coffeeRushMs)
+    this.#typingSound?.play()
     this.#cancelRush?.()
 
-    const show = (step: number) => {
-      this.#rushStep = coffeeRushAt(step) ? step : null
+    const show = (change: number) => {
+      const at = coffeeRushChanges[change]
+      const next = coffeeRushChanges[change + 1]
+
+      this.#rushMs = coffeeRushAt(at) ? at : null
       this.#requestDraw()
-      this.#cancelRush = this.#rushStep === null ? null : this.#later(() => show(step + 1), coffeeRushStepMs(this.#isReduced))
+      this.#cancelRush = this.#rushMs === null || next === undefined ? null : this.#later(() => show(change + 1), Math.max(0, startedAt + next - clock.now()))
     }
 
     show(0)

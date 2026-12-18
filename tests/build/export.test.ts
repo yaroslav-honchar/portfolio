@@ -348,17 +348,24 @@ test('the light switch\'s click ships as one compressed AAC file of at most 16 K
   equal(bytes.subarray(4, 11).toString(), 'ftypM4A', 'not an M4A (AAC) file')
 })
 
-test('only the three recordings ship, and no WAV', () => {
+test('the coffee rush\'s typing ships as one compressed AAC file of at most 32 KB', () => {
+  const bytes = readFileSync(new URL('sounds/typing.m4a', publicDir))
+
+  ok(bytes.length <= 32 * 1024, `typing.m4a is ${bytes.length} bytes`)
+  equal(bytes.subarray(4, 11).toString(), 'ftypM4A', 'not an M4A (AAC) file')
+})
+
+test('only the four recordings ship, and no WAV', () => {
   const audio = [...filesIn(publicDir), ...filesIn(new URL('../../.next/', import.meta.url))].filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name))
 
   deepEqual(audio.filter((name) => /\.wav$/i.test(name)), [], 'a WAV ships')
-  deepEqual(filesIn(publicDir).filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name)).sort(), ['sounds/click-light-switch.m4a', 'sounds/harp-boing.m4a', 'sounds/purr.mp3'], 'the shipped recordings changed')
+  deepEqual(filesIn(publicDir).filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name)).sort(), ['sounds/click-light-switch.m4a', 'sounds/harp-boing.m4a', 'sounds/purr.mp3', 'sounds/typing.m4a'], 'the shipped recordings changed')
 })
 
 test('the first page load requests no recording: each is fetched only by a first-load script, after a press', () => {
   ok(!/<audio\b/.test(html))
 
-  for (const url of ['/sounds/purr.mp3', '/sounds/harp-boing.m4a', '/sounds/click-light-switch.m4a']) {
+  for (const url of ['/sounds/purr.mp3', '/sounds/harp-boing.m4a', '/sounds/click-light-switch.m4a', '/sounds/typing.m4a']) {
     ok(!html.includes(url.split('/').at(-1)!), `the page itself refers to ${url} (a preload, an audio tag)`)
     ok(scripts.some(({ name, code }) => isFirstLoad(name) && code.includes(url)), `no first-load script holds ${url} — the marker is stale`)
   }

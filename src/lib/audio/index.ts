@@ -1,4 +1,5 @@
 export * from './plantSound'
 export type { ShortSound } from './shortSound'
 export * from './switchSound'
+export * from './typingSound'
 export { createAudioContext } from './webAudio'

@@ -4,9 +4,10 @@ import { afterEach, beforeEach, test, vi } from 'vitest'
 import { setSoundOn } from '@/lib/sound'
 
 import { createPlantSound } from './plantSound'
+import { createTypingSound } from './typingSound'
 
 const stubAudio = (options: { refusesDecode?: boolean } = {}) => {
-  const log = { contexts: 0, resumed: 0, closed: 0, decoded: 0, starts: 0, stops: 0 }
+  const log = { contexts: 0, resumed: 0, closed: 0, decoded: 0, starts: 0, stops: 0, offsets: [] as number[] }
 
   class FakeContext {
     state: AudioContextState = 'suspended'
@@ -24,7 +25,10 @@ const stubAudio = (options: { refusesDecode?: boolean } = {}) => {
         onended: null,
         connect: (node: unknown) => node,
         disconnect() {},
-        start: () => void log.starts++,
+        start: (_when: number, offset: number) => {
+          log.starts++
+          log.offsets.push(offset)
+        },
         stop: () => void log.stops++,
       }
     }
@@ -139,6 +143,35 @@ test('a sound that would start more than a second after its press stays silent; 
   sound.play()
   await settled()
   equal(log.starts, 1)
+})
+
+test('a late typing sound starts at the time elapsed since its press; past its end it stays silent', async () => {
+  const log = stubAudio()
+  let now = 0
+
+  let finishDownload = () => {}
+
+  const sound = createTypingSound(() => new Promise((resolve) => (finishDownload = () => resolve(new ArrayBuffer(8)))), () => now)
+
+  sound.play()
+  now = 1200
+  finishDownload()
+  await settled()
+  deepEqual(log.offsets, [1.2])
+
+  sound.play()
+  now = 1200 + 1700
+  await settled()
+  deepEqual(log.offsets, [1.2])
+})
+
+test('a plant sound on time starts from its beginning', async () => {
+  const log = stubAudio()
+  const sound = createPlantSound(downloads().download)
+
+  sound.play()
+  await settled()
+  deepEqual(log.offsets, [0])
 })
 
 test('a failed download stays silent and the next press tries again', async () => {

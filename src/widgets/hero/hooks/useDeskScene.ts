@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react'
 
 import { useCaseDialog } from '@/components/CaseDialog'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { createPlantSound } from '@/lib/audio'
+import { createPlantSound, createTypingSound } from '@/lib/audio'
 import { createPurrSession, createWebAudioPurr } from '@/lib/audio/purr'
 import { useGameWindow } from '@/lib/gameWindow'
 import { subscribeToHeroEvents } from '@/lib/heroEvents'
@@ -68,6 +68,7 @@ export const useDeskScene = ({ canvasRef, overCatRef, signs, onHint }: UseDeskSc
         view: DESK_VIEW,
         createPurr: () => createPurrSession({ createOutput: createWebAudioPurr, now: () => performance.now() }),
         createPlantSound,
+        createTypingSound,
         createPetting: createCatPetting,
         signs,
         onHint,
