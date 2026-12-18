@@ -150,8 +150,18 @@ test('title, description, Open Graph and Twitter tags appear once each and carry
   deepEqual(metaContents('twitter:description'), [meta.description])
 })
 
-test('the link preview carries no image, no URL and no phone number', () => {
-  const previewTags = [...head.matchAll(/<meta [^>]*(?:property="og:|name="twitter:)[^>]*>/g)].map(([tag]) => tag)
+// Next loads `.env` for the build; the test process does not, so the built address is read from the page.
+const builtSiteUrl = head.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? ''
+
+test('the canonical link and og:url name the same site address once', () => {
+  ok(URL.canParse(builtSiteUrl), `canonical "${builtSiteUrl}" is not an absolute URL`)
+  equal(new URL(builtSiteUrl).pathname, '/')
+  equal([...head.matchAll(/<link rel="canonical"/g)].length, 1)
+  deepEqual(metaContents('og:url'), [builtSiteUrl])
+})
+
+test('the link preview carries no image, no other URL and no phone number', () => {
+  const previewTags = [...head.matchAll(/<meta [^>]*(?:property="og:|name="twitter:)[^>]*>/g)].map(([tag]) => tag).filter((tag) => !tag.includes('og:url'))
 
   ok(previewTags.length > 0, 'no preview tags in the head')
 
@@ -160,7 +170,7 @@ test('the link preview carries no image, no URL and no phone number', () => {
     doesNotMatch(tag, /\+?\d[\d\s().-]{7,}\d/, `${tag} holds a phone-like number`)
   }
 
-  doesNotMatch(head, /<link rel="canonical"|og:image|twitter:image/)
+  doesNotMatch(head, /og:image|twitter:image/)
 })
 
 const chunksDir = new URL('../../.next/static/chunks/', import.meta.url)
@@ -400,4 +410,13 @@ test('the footer credits each sound with its title: the author links to the soun
       doesNotMatch(attributes, /tabindex="-1"/)
     }
   }
+})
+
+test('robots.txt allows crawlers and names the sitemap; sitemap.xml lists only the home page; both are prerendered', () => {
+  const read = (name: string) => readFileSync(new URL(`../../.next/server/app/${name}.body`, import.meta.url), 'utf8')
+  const origin = new URL(builtSiteUrl).origin
+
+  match(read('robots.txt'), /User-Agent: \*\s+Allow: \//i)
+  match(read('robots.txt'), new RegExp(`Sitemap: ${origin}/sitemap\\.xml`))
+  deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), [`${origin}/`])
 })

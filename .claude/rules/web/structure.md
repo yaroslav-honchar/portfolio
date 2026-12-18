@@ -19,7 +19,7 @@ Engineer, 2026-12-17 (`PLAN.md` → 16). FSD-inspired layers with deviations for
 | `lib/` | modules several slices share: `storage`, sound, `theme`, `audio`, `pixel`, `gameWindow` (shared state of two widgets). A wrapper over the platform or a library must make its callers simpler | React components except providers |
 | `hooks/` | hooks used by several slices: `useReducedMotion`, `useIsHydrated` | hooks of one component or one widget |
 | `utils/` | pure helper functions with no state: `contrast`, `focusWrap` | state, browser access |
-| `config/` | site constants: `site.ts` (metadata), storage keys | logic |
+| `config/` | site constants: `pageMeta.ts` (metadata), `site.ts` (site URL from the build-time env `SITE_DOMAIN`: bare domain; required on a Vercel production build), `sections.ts` | runtime logic (reading build-time env is allowed) |
 | `contracts/` | what client and server share: the zod schema; constants in their own file, so reading a limit never pulls zod into the first load | anything one side uses alone |
 | `content/` | CV facts and queries — `src/content/CLAUDE.md` | React, presentation |
 

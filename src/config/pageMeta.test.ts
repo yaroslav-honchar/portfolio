@@ -24,12 +24,13 @@ test('every field follows a changed Profile, so none holds a value written by ha
   ok(meta.description.includes('London, UK'))
 })
 
-test('Open Graph and Twitter repeat the title and description, with no image or URL', () => {
+test('Open Graph and Twitter repeat the title and description; the canonical and og:url are the root path', () => {
   const meta = pageMeta(profile)
 
-  deepEqual(meta.openGraph, { type: 'website', title: meta.title, description: meta.description })
+  deepEqual(meta.openGraph, { type: 'website', url: '/', title: meta.title, description: meta.description })
+  deepEqual(meta.alternates, { canonical: '/' })
   deepEqual(meta.twitter, { card: 'summary', title: meta.title, description: meta.description })
-  deepEqual(Object.keys(meta).sort(), ['description', 'openGraph', 'title', 'twitter'])
+  deepEqual(Object.keys(meta).sort(), ['alternates', 'description', 'openGraph', 'title', 'twitter'])
 })
 
 test('no other job title or Profile fact appears in the title or description', () => {
