@@ -1,4 +1,5 @@
 import { PixelText } from '@/components/PixelText'
+import { sectionHref, sectionIds } from '@/config/sections'
 import { profile } from '@/content'
 import { ButtonLink } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
@@ -40,7 +41,7 @@ export const Hero = () => {
         <p className={roleClass}><span aria-hidden="true" className="tracking-[-.11em] text-note">&gt;_</span> {profile.title}</p>
         <p className={summaryClass}>{profile.about}</p>
         <div className="flex items-center gap-[1.15rem] max-tablet:gap-[.7rem]">
-          <ButtonLink variant="primary" className="mr-2" href={`mailto:${profile.email}`}><Icon name="email" />Get in touch</ButtonLink>
+          <ButtonLink variant="primary" className="mr-2" href={sectionHref(sectionIds.contact)}><Icon name="email" />Get in touch</ButtonLink>
           <IconButtonLink variant="bare" size="line-lg" href={profile.github} className={externalClass} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github" /></IconButtonLink>
           <IconButtonLink variant="bare" size="line-lg" href={profile.linkedin} className={externalClass} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></IconButtonLink>
         </div>
