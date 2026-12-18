@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-yh.dev — Yaroslav Honchar's portfolio: one pixel-art page (Next.js App Router, standard server mode for Vercel; `/` prerenders as static). All facts come from his CV.
+yh/dev — Yaroslav Honchar's portfolio: one pixel-art page (Next.js App Router, standard server mode for Vercel; `/` prerenders as static). All facts come from his CV.
 This file holds only what every session needs: commands, invariants, routing. Details live in `.claude/rules/`, skills and module-level `CLAUDE.md` files.
 
 ## Commands

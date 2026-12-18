@@ -22,7 +22,7 @@ test('pressed key lifts only the chosen key', () => {
 })
 
 test('pixel font builds every heading and rejects unknown glyphs', () => {
-  for (const word of ['yh.dev', 'Yaroslav', 'Honchar', 'Selected work', 'Experience', 'Tech stack', 'Get in touch'])
+  for (const word of ['yh/dev', 'Yaroslav', 'Honchar', 'Selected work', 'Experience', 'Tech stack', 'Get in touch'])
     ok(pixelWord(word).path.length > 0)
   throws(() => pixelWord('Q'), /no glyph/)
 })
