@@ -26,11 +26,13 @@ export const BULB_HIT_BOX_STYLE = {
   '--hitWidthTouch': px(bulbHitArea.touch.width),
 } as CSSProperties
 
-// CSS px. Soft, so the crisp art keeps its edges; the strip leaves room for it below the lowest pixel.
+// CSS px. Soft, so the crisp art keeps its edges; the strip leaves room for the larger of the two below the lowest pixel.
 const shadow = { down: 1, blur: 3 }
+const glow = { blur: 6 }
 
-export const BULB_SHADOW = `drop-shadow(0 ${px(shadow.down)} ${px(shadow.blur)} var(--bulb-shadow))`
+// One colour per theme is transparent: the dark theme shows the shadow, the light theme the glow.
+export const BULB_SHADOW = `drop-shadow(0 ${px(shadow.down)} ${px(shadow.blur)} var(--bulb-shadow)) drop-shadow(0 0 ${px(glow.blur)} var(--bulb-glow))`
 
 export const BULB_STRIP_STYLE = {
-  '--bulbDrop': px(Math.max(BULB_REST_FRAME.height * bulbPixel + shadow.down + shadow.blur, bulbHitArea.top + bulbHitArea.height)),
+  '--bulbDrop': px(Math.max(BULB_REST_FRAME.height * bulbPixel + Math.max(shadow.down + shadow.blur, glow.blur), bulbHitArea.top + bulbHitArea.height)),
 } as CSSProperties
