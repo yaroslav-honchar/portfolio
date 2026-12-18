@@ -9,6 +9,7 @@ export type Profile = {
   name: string
   title: string
   location: string
+  description: string
   about: string
   email: string
   github: string

@@ -141,6 +141,7 @@ test('title, description, Open Graph and Twitter tags appear once each and carry
 
   deepEqual([...head.matchAll(/<title>([^<]*)<\/title>/g)].map((m) => m[1]), [meta.title])
   equal(meta.title, `${profile.name} — ${profile.title}`)
+  equal(meta.description, profile.description)
   deepEqual(metaContents('description'), [meta.description])
   deepEqual(metaContents('og:title'), [meta.title])
   deepEqual(metaContents('og:description'), [meta.description])

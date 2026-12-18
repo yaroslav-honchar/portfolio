@@ -4,6 +4,8 @@ export const profile: Profile = {
   name: 'Yaroslav Honchar',
   title: 'TypeScript Engineer, AI Native',
   location: 'Warsaw, Poland',
+  description:
+    'TypeScript engineer in Warsaw building React and Next.js apps. Redesigned a payment flow (+13% conversion) and built AI code-review workflows.',
   about:
     'TypeScript engineer building web applications with React and Next.js. At OBRIO, I redesigned a payment flow that increased conversion among new users by about 13% in an A/B test and built AI workflows for code review; before that, I built a medical transcription app with the OpenAI API. Next, I’m looking forward to a full-stack TypeScript role with ownership of features across the UI, backend APIs and data layer.',
   email: 'yaroslav.honchar.1@gmail.com',

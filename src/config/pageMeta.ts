@@ -2,9 +2,8 @@ import type { Metadata } from 'next'
 
 import type { Profile } from '@/content'
 
-export const pageMeta = ({ name, title, location }: Pick<Profile, 'name' | 'title' | 'location'>) => {
+export const pageMeta = ({ name, title, description }: Pick<Profile, 'name' | 'title' | 'description'>) => {
   const pageTitle = `${name} — ${title}`
-  const description = `Interactive pixel portfolio of ${name}, ${title} based in ${location}.`
 
   return {
     title: pageTitle,
