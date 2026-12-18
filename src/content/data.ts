@@ -12,7 +12,7 @@ export const profile: Profile = {
   cv: 'https://docs.google.com/document/d/10Oc36cUZWoulvfEnpWTEA2v33zHbJQvCXIlpz-y-EMk/export?format=pdf',
 }
 
-// Key order is display order.
+// Key order is the order the Case dialog walks with Next.
 export const cases = {
   'payment-flow': {
     title: 'Payment flow',
@@ -38,9 +38,24 @@ export const cases = {
     impact: '20–25% faster web app on emulated low-end devices',
     story: 'I refactored and memoized expensive selectors, optimized redundant startup requests, and tracked frame rates and React render counts to verify the improvement.',
   },
+  'react-service': {
+    title: 'React as a new service',
+    impact: 'Established React development as a new service at Galaxy IT',
+    story: 'I rebuilt an existing client’s Laravel Blade storefront in Next.js against an API prepared by the backend team, created reusable templates for later projects, and guided developers through stack selection, code reviews and architecture decisions.',
+  },
+  'shopify-auctions': {
+    title: 'Shopify auctions',
+    impact: 'Merchants run product auctions in their own stores',
+    story: 'I built a Shopify auction app and a reusable JavaScript widget, packaged the widget as a UMD bundle and integrated it into the app.',
+  },
 } as const satisfies Record<string, Case>
 
 export type CaseSlug = keyof typeof cases
+
+// The Cases in Selected work and on the desk keys, in this order.
+export const featuredCases = ['payment-flow', 'ai-note-taker', 'localization', 'performance'] as const satisfies readonly CaseSlug[]
+
+export type FeaturedCaseSlug = (typeof featuredCases)[number]
 export type EmploymentId = 'obrio' | 'web-systems-solutions' | 'galaxy-it'
 
 export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
@@ -77,7 +92,7 @@ export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
       {
         title: 'Front-End Developer',
         period: { from: '2024-10', to: '2025-07' },
-        cases: ['ai-note-taker'],
+        cases: ['ai-note-taker', 'shopify-auctions'],
         results: [
           'Built a Shopify auction app and a reusable JavaScript widget in parallel. Packaged the widget as a UMD bundle and integrated it into the app so merchants could run product auctions in their own stores.',
           'Reduced load times by up to 30% by migrating a legacy e-commerce template from the Next.js Pages Router to the App Router, optimizing backend API requests, and implementing server-side rendering and static generation.',
@@ -97,6 +112,7 @@ export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
       {
         title: 'Front-End Developer',
         period: { from: '2022-05', to: '2024-07' },
+        cases: ['react-service'],
         results: [
           'Reduced development time on new projects by 15–25% by building a reusable JavaScript UI library with Rollup. The library was used across five or more projects.',
           'Sped up UI development on an Angular SaaS product by refactoring its design system and migrating components from Bootstrap to Tailwind CSS.',

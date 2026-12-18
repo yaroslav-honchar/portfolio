@@ -2,11 +2,11 @@ import { deepEqual, doesNotThrow, equal, notEqual, ok } from 'node:assert/strict
 import { test } from 'vitest'
 
 import { navSections } from '@/config/sections'
-import { caseList } from '@/content'
+import { featuredCaseList } from '@/content'
 
 import { pixelWord } from './pixelType'
 
-const WORDS = ['Selected work', 'Education', ...caseList.map(({ metric }) => metric)]
+const WORDS = ['Selected work', 'Education', ...featuredCaseList.map(({ metric }) => metric)]
 const MENU_LABELS = navSections.map((section) => section.label)
 const USED_GLYPHS = [...new Set(WORDS.join('').replaceAll(' ', ''))]
 const EXCEPTION_WIDTHS: Record<string, number> = { i: 3, l: 3, t: 6, r: 6, k: 6, '1': 6, '–': 5, m: 8 }

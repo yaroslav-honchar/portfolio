@@ -1,8 +1,8 @@
-import { equal, ok } from 'node:assert/strict'
+import { deepEqual, equal, ok } from 'node:assert/strict'
 import { test } from 'vitest'
 
 import {
-  caseList, findCase, formatPeriod, formatYears, education, skillGroups, timeline,
+  caseList, featuredCase, featuredCaseList, findCase, formatPeriod, formatYears, education, skillGroups, timeline,
   type Period, type TimelineEmployment,
 } from '.'
 
@@ -61,7 +61,21 @@ test('periods format for display', () => {
 })
 
 test('the localization metric parses to a positive locale count', () => {
-  const count = Number.parseInt(findCase('localization').case.metric, 10)
+  const count = Number.parseInt(featuredCase('localization').metric, 10)
 
   ok(Number.isInteger(count) && count > 0)
+})
+
+test('Selected work features Payment flow, AI note taker, Localization and Performance, in that order, each with a metric', () => {
+  deepEqual(featuredCaseList.map(({ slug }) => slug), ['payment-flow', 'ai-note-taker', 'localization', 'performance'])
+  for (const c of featuredCaseList) ok(c.metric, c.slug)
+})
+
+test('the other Cases have no metric and are linked from Experience', () => {
+  const others = caseList.filter((c) => !featuredCaseList.some(({ slug }) => slug === c.slug))
+
+  deepEqual(others.map(({ slug }) => slug), ['react-service', 'shopify-auctions'])
+  for (const c of others) equal(c.metric, undefined, c.slug)
+  equal(findCase('react-service').employment.company, 'Galaxy IT')
+  equal(findCase('shopify-auctions').employment.company, 'Web Systems Solutions')
 })

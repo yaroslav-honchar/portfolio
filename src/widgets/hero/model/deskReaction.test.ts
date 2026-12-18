@@ -1,4 +1,4 @@
-import { deepEqual, ok } from 'node:assert/strict'
+import { deepEqual } from 'node:assert/strict'
 import { test } from 'vitest'
 
 import { caseList } from '@/content'
@@ -11,9 +11,11 @@ const reference = {
   'ai-note-taker': 'audio',
   localization: 'globe',
   performance: 'speedometer',
+  'react-service': 'atom',
+  'shopify-auctions': 'priceTag',
 } as const
 
-test('the reference table covers exactly the Cases in content', () => {
+test('the reference table covers every Case', () => {
   deepEqual(caseList.map((c) => c.slug).sort(), Object.keys(reference).sort())
 })
 
@@ -25,9 +27,7 @@ test('a closed Case shows its face for 2500 ms', () => {
   for (const { slug } of caseList) deepEqual(deskReaction({ kind: 'case-close', slug }), { face: reference[slug], ms: 2500 })
 })
 
-test('the monitor has no heart face and no Hero event shows one', () => {
-  deepEqual([...faces], ['smile', 'check', 'audio', 'globe', 'speedometer'])
-
-  for (const { slug } of caseList)
-    for (const kind of ['case-focus', 'case-close'] as const) ok(faces.includes(deskReaction({ kind, slug }).face))
+test('the monitor has no heart face and every Case has its own face', () => {
+  deepEqual([...faces], ['smile', 'check', 'audio', 'globe', 'speedometer', 'atom', 'priceTag'])
+  deepEqual(caseList.map(({ slug }) => deskReaction({ kind: 'case-focus', slug }).face).sort(), faces.filter((face) => face !== 'smile').sort())
 })

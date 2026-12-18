@@ -1,4 +1,4 @@
-import { findCase } from '@/content'
+import { featuredCase } from '@/content'
 import { cn } from '@/utils/classNames'
 
 import { useDemoStep } from '../hooks/useDemoStep'
@@ -10,7 +10,7 @@ const DEMO_LOCALES = [
   { code: 'AR', lang: 'ar', dir: 'rtl', title: 'الإعدادات', button: 'حفظ', items: ['الملف الشخصي', 'اللغة'] },
 ] as const
 
-const LOCALES_SHIPPED = Number.parseInt(findCase('localization').case.metric, 10)
+const LOCALES_SHIPPED = Number.parseInt(featuredCase('localization').metric, 10)
 
 const DEMO_COUNT_STEP_MS = 85
 

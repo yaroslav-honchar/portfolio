@@ -6,14 +6,14 @@ import { CASE_ARTWORK_BACKGROUND, caseFocusProps, casePresentation, useCaseDialo
 import { PixelText } from '@/components/PixelText'
 import { Section, SectionHeading } from '@/components/Section'
 import { sectionIds } from '@/config/sections'
-import { caseList, findCase } from '@/content'
+import { featuredCaseList, findCase } from '@/content'
 import { pixelWord } from '@/lib/pixel'
 import { Icon } from '@/ui/Icon'
 import { cn } from '@/utils/classNames'
 
 import { projectArt } from '../constants/projectArt'
 
-const metricArt = caseList.map(({ metric }) => pixelWord(metric))
+const metricArt = featuredCaseList.map(({ metric }) => pixelWord(metric))
 
 // One pixel size for every metric: the widest one fills the card's text width (100cqi), and digits (9 rows) stay at most 1.5x the card title size tall.
 // Size chain: title size -> 1.5x cap -> cqi width fit (min of the two) -> the shared row height below.
@@ -32,7 +32,7 @@ export const Projects = () => {
         <PixelText text="Selected work" />
       </SectionHeading>
       <div className="grid grid-cols-4 max-laptop:grid-cols-2 gap-[clamp(20px,2.3vw,34px)] max-mobile:grid-cols-[1fr] max-mobile:gap-7" style={metricSize}>
-        {caseList.map((c) => {
+        {featuredCaseList.map((c) => {
           const look = casePresentation[c.slug]
 
           return (
@@ -48,7 +48,7 @@ export const Projects = () => {
                   '[&_svg]:h-auto [&_svg]:w-[80%] [&_svg]:[transition:transform_.28s_steps(5)] group-hover:[&_svg]:[transform:scale(1.08)_translateY(-4px)] max-mobile:[&_svg]:w-[71%]',
                   CASE_ARTWORK_BACKGROUND[look.color],
                 )}
-                dangerouslySetInnerHTML={{ __html: projectArt[look.demo] }}
+                dangerouslySetInnerHTML={{ __html: projectArt[c.slug] }}
               />
               <span className="@container [--title-size:1.15rem] max-laptop:[--title-size:1.36rem] max-tablet:[--title-size:1.1rem] max-mobile:[--title-size:1.25rem] grid gap-[.42rem] p-4 leading-[1.48] text-secondary max-laptop:p-[1.2rem] max-tablet:p-4 max-mobile:p-5">
                 <span className="font-mono font-semibold text-[.85rem]/[1.4] text-secondary max-tablet:text-[.8rem]">{findCase(c.slug).employment.company}</span>

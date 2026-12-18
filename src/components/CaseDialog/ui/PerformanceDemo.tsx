@@ -1,4 +1,4 @@
-import { findCase } from '@/content'
+import { featuredCase } from '@/content'
 import { cn } from '@/utils/classNames'
 
 import { useDemoStep } from '../hooks/useDemoStep'
@@ -9,7 +9,7 @@ const DEMO_TICK_STEP_MS = 100
 // The screen both phones load, block by block, in this order.
 const DEMO_SCREEN_BLOCKS = ['h-2 bg-demo-ink', 'h-7 bg-demo-card', 'h-1.5 bg-demo-wave', 'h-1.5 w-4/5 bg-demo-wave', 'h-1.5 w-11/12 bg-demo-wave']
 
-const SPEEDUP = findCase('performance').case.metric
+const SPEEDUP = featuredCase('performance').metric
 
 type PerformanceDemoProps = { reduce: boolean }
 

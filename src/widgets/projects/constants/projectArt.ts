@@ -1,3 +1,5 @@
+import type { FeaturedCaseSlug } from '@/content'
+
 const pre='<svg aria-hidden="true" viewBox="0 0 128 72" fill="#282338" shape-rendering="crispEdges">'
 const star=(x:number,y:number,n=1)=>'<path transform="translate('+x+' '+y+') scale('+n+')" fill="#fffae4" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z"/>'
 const end=star(14,18)+star(101,12,1.3)+star(21,51,.7)+star(107,48,.65)+'</svg>'
@@ -76,4 +78,4 @@ const performance =
   bitmap(speedometer, 33, 14, 3, { '#': '#282338', c: '#fff1cd', r: '#f56637', y: '#ffb237', g: '#83d796' }) +
   end
 
-export const projectArt = { payment: pay, voice, localization, performance } as const
+export const projectArt: Record<FeaturedCaseSlug, string> = { 'payment-flow': pay, 'ai-note-taker': voice, localization, performance }

@@ -45,7 +45,7 @@ export type CareerBreak = {
 
 export type Case = {
   title: string
-  metric: string
+  metric?: string
   impact: string
   story: string
 }

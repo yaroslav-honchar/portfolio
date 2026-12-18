@@ -12,6 +12,8 @@ const caseFace: Record<CaseSlug, Face> = {
   'ai-note-taker': 'audio',
   localization: 'globe',
   performance: 'speedometer',
+  'react-service': 'atom',
+  'shopify-auctions': 'priceTag',
 }
 
 const reactionMs: Record<HeroEvent['kind'], number> = {

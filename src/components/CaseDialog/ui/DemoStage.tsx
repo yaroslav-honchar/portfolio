@@ -9,9 +9,11 @@ import { cn } from '@/utils/classNames'
 
 import { CASE_ARTWORK_BACKGROUND, type CasePresentation, type DemoKind } from '../constants/casePresentation'
 import { useReplay } from '../hooks/useReplay'
+import { AuctionDemo } from './AuctionDemo'
 import { LocalizationDemo } from './LocalizationDemo'
 import { PaymentDemo } from './PaymentDemo'
 import { PerformanceDemo } from './PerformanceDemo'
+import { TemplateDemo } from './TemplateDemo'
 import { VoiceDemo } from './VoiceDemo'
 
 type DemoStageProps = {
@@ -25,6 +27,8 @@ const demos: Record<DemoKind, ComponentType<{ reduce: boolean }>> = {
   voice: VoiceDemo,
   localization: LocalizationDemo,
   performance: PerformanceDemo,
+  template: TemplateDemo,
+  auction: AuctionDemo,
 }
 
 export const DemoStage = ({ slug, look, playing }: DemoStageProps) => {

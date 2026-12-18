@@ -1,12 +1,14 @@
 import type { Case, CareerBreak, Employment, Period, Role, YearMonth } from './types'
 
-import { career, cases, type CaseSlug, type EmploymentId } from './data'
+import { career, cases, featuredCases, type CaseSlug, type EmploymentId, type FeaturedCaseSlug } from './data'
 
 export { education, languages, profile, skillGroups } from './data'
-export type { CaseSlug, EmploymentId } from './data'
+export type { CaseSlug, EmploymentId, FeaturedCaseSlug } from './data'
 export type * from './types'
 
 export type CaseEntry = Case & { slug: CaseSlug }
+
+export type FeaturedCaseEntry = CaseEntry & { slug: FeaturedCaseSlug; metric: string }
 
 export type TimelineRole = Omit<Role, 'cases'> & { current: boolean; cases: CaseEntry[] }
 
@@ -43,6 +45,10 @@ export const timeline: TimelineEntry[] = career.map((entry) =>
 )
 
 export const caseList: CaseEntry[] = (Object.keys(cases) as CaseSlug[]).map(caseEntry)
+
+export const featuredCase = (slug: FeaturedCaseSlug): FeaturedCaseEntry => ({ slug, ...cases[slug] })
+
+export const featuredCaseList: FeaturedCaseEntry[] = featuredCases.map(featuredCase)
 
 export const findCase = (slug: CaseSlug): CaseInContext => {
   for (const employment of employments)

@@ -6,7 +6,7 @@ import { test } from 'vitest'
 
 import { pageMeta } from '@/config/pageMeta'
 import { employmentAnchor, navSections, sectionIds, sections } from '@/config/sections'
-import { caseList, education, formatYears, languages, profile, skillGroups, timeline } from '@/content'
+import { caseList, education, featuredCaseList, formatYears, languages, profile, skillGroups, timeline } from '@/content'
 import { defaultTheme, themeColor, themes, themeStorageKey } from '@/lib/theme'
 import { logoIcons, technologies } from '@/widgets/game'
 
@@ -34,7 +34,7 @@ test('content is prerendered', () => {
   for (const entry of timeline) ok(html.includes(entry.kind === 'employment' ? entry.company : entry.title))
   const sectionOf = (id: string) => html.match(new RegExp(`<section [^>]*id="${id}"[^>]*>(.*?)</section>`, 's'))?.[1] ?? ''
 
-  equal([...sectionOf(sectionIds.work).matchAll(/<button /g)].length, caseList.length)
+  equal([...sectionOf(sectionIds.work).matchAll(/<button /g)].length, featuredCaseList.length)
   equal([...sectionOf(sectionIds.stack).matchAll(/<h3 /g)].length, skillGroups.length)
   ok(html.includes('AI Native TypeScript Engineer'))
 })
@@ -80,9 +80,9 @@ const positionsOf = (markup: string, texts: string[]) =>
     return at
   })
 
-test('Selected work shows every Case with its metric, title and impact in content order', () => {
+test('Selected work shows every featured Case with its metric, title and impact in order', () => {
   const markup = sectionHtml(sectionIds.work)
-  const positions = positionsOf(markup, caseList.flatMap(({ metric, title, impact }) => [`aria-label="${metric}"`, title, impact]))
+  const positions = positionsOf(markup, featuredCaseList.flatMap(({ metric, title, impact }) => [`aria-label="${metric}"`, title, impact]))
 
   deepEqual(positions, [...positions].sort((a, b) => a - b))
 })
@@ -92,6 +92,12 @@ test('Education shows every study and the spoken languages', () => {
 
   positionsOf(markup, education.flatMap((study) => [study.institution, study.programme, formatYears(study.period)]))
   positionsOf(markup, languages.map(({ language, level }) => `${language} — ${level}`))
+})
+
+test('Experience links every Case by its title', () => {
+  const markup = sectionHtml('experience')
+
+  for (const { title } of caseList) ok(markup.includes(`>${title}</button>`), `${title} is not linked from Experience`)
 })
 
 test('every Employment has its anchor in Experience', () => {

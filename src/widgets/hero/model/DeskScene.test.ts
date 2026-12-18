@@ -242,10 +242,10 @@ test('the keys turn the desk by steps within its limits, Home resets, Enter and 
   equal(scene.press('Home', actions), true)
   deepEqual([scene.camera().yaw, scene.camera().pitch, scene.camera().zoom], [view.home.yaw, view.home.pitch, 1])
 
-  for (const key of ['Enter', ' ', '1', '2', '3', '4']) equal(scene.press(key, actions), true, key)
+  for (const key of ['Enter', ' ', '1', '2', '3', '4', '5', '6']) equal(scene.press(key, actions), true, key)
   deepEqual(opened, ['game', 'game', ...caseList.map(({ slug }) => slug)])
-  for (const key of ['5', '0', 'a', 'Tab', 'Escape', 'End']) equal(scene.press(key, actions), false, key)
-  equal(opened.length, 6)
+  for (const key of ['7', '0', 'a', 'Tab', 'Escape', 'End']) equal(scene.press(key, actions), false, key)
+  equal(opened.length, 8)
 })
 
 test('a reset brings the home turn back, the monitor smiles and the hint says so for 900 ms', () => {
