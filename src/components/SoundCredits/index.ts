@@ -1,0 +1,1 @@
+export { SoundCredits } from './SoundCredits'

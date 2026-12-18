@@ -1,5 +1,5 @@
 import { CaseDialog, CaseDialogProvider } from '@/components/CaseDialog'
-import { PurrCredit } from '@/components/PurrCredit'
+import { SoundCredits } from '@/components/SoundCredits'
 import { sectionIds } from '@/config/sections'
 import { GameWindowProvider } from '@/lib/gameWindow'
 import { IconSprite } from '@/ui/Icon'
@@ -31,7 +31,7 @@ const Home = () => {
           <Education />
         </main>
 
-        <Footer contact={<Contact />} playGame={<PlayGame />} credit={<PurrCredit />} />
+        <Footer contact={<Contact />} playGame={<PlayGame />} credit={<SoundCredits />} />
 
         <CaseDialog />
         <GameWindow />

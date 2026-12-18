@@ -341,39 +341,56 @@ test('the plant\'s sound ships as one compressed AAC file of at most 40 KB', () 
   equal(bytes.subarray(4, 11).toString(), 'ftypM4A', 'not an M4A (AAC) file')
 })
 
-test('only the two recordings ship, and no WAV', () => {
+test('the light switch\'s click ships as one compressed AAC file of at most 16 KB', () => {
+  const bytes = readFileSync(new URL('sounds/click-light-switch.m4a', publicDir))
+
+  ok(bytes.length <= 16 * 1024, `click-light-switch.m4a is ${bytes.length} bytes`)
+  equal(bytes.subarray(4, 11).toString(), 'ftypM4A', 'not an M4A (AAC) file')
+})
+
+test('only the three recordings ship, and no WAV', () => {
   const audio = [...filesIn(publicDir), ...filesIn(new URL('../../.next/', import.meta.url))].filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name))
 
   deepEqual(audio.filter((name) => /\.wav$/i.test(name)), [], 'a WAV ships')
-  deepEqual(filesIn(publicDir).filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name)).sort(), ['sounds/harp-boing.m4a', 'sounds/purr.mp3'], 'the shipped recordings changed')
+  deepEqual(filesIn(publicDir).filter((name) => /\.(wav|mp3|ogg|m4a)$/i.test(name)).sort(), ['sounds/click-light-switch.m4a', 'sounds/harp-boing.m4a', 'sounds/purr.mp3'], 'the shipped recordings changed')
 })
 
 test('the first page load requests no recording: each is fetched only by a first-load script, after a press', () => {
   ok(!/<audio\b/.test(html))
 
-  for (const url of ['/sounds/purr.mp3', '/sounds/harp-boing.m4a']) {
+  for (const url of ['/sounds/purr.mp3', '/sounds/harp-boing.m4a', '/sounds/click-light-switch.m4a']) {
     ok(!html.includes(url.split('/').at(-1)!), `the page itself refers to ${url} (a preload, an audio tag)`)
     ok(scripts.some(({ name, code }) => isFirstLoad(name) && code.includes(url)), `no first-load script holds ${url} — the marker is stale`)
   }
 })
 
-test('the footer credits the purr with its title and the shortening: its author links to the sound and the licence to CC BY 4.0, both opening like the page\'s other external links', () => {
-  const footer = html.match(/<footer[^>]*>(.*?)<\/footer>/s)?.[1] ?? ''
-  const credit = footer.match(/<p [^>]*>(Purr sound:.*?)<\/p>/s)?.[1] ?? ''
+test('the footer credits each sound with its title: the author links to the sound and the licence to its deed, all opening like the page\'s other external links', () => {
+  const footer = (html.match(/<footer[^>]*>(.*?)<\/footer>/s)?.[1] ?? '').replace(/<!-- -->/g, '')
 
-  equal(credit.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ''), 'Purr sound: “The cat purrs” by SiriusParsec, CC BY 4.0, shortened')
-  const links = [...credit.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map(([, attributes, text]) => ({ text, attributes }))
+  const expected = [
+    { text: 'Purr sound: “The cat purrs” by SiriusParsec, CC BY 4.0, shortened', sound: 'https://freesound.org/people/SiriusParsec/sounds/532700/', licence: 'https://creativecommons.org/licenses/by/4.0/' },
+    { text: 'Light switch sound: “ClickingOfLightSwitch” by 150112, CC BY-NC 3.0', sound: 'https://freesound.org/people/150112/sounds/324727/', licence: 'https://creativecommons.org/licenses/by-nc/3.0/' },
+  ]
 
-  deepEqual(links.map(({ text }) => text), ['SiriusParsec', 'CC BY 4.0'])
-  match(links[0].attributes, /href="https:\/\/freesound\.org\/people\/SiriusParsec\/sounds\/532700\/"/)
-  match(links[1].attributes, /href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/)
   const github = html.match(new RegExp(`<a [^>]*href="${profile.github}"[^>]*target="_blank"[^>]*>`))?.[0] ?? ''
 
   match(github, /rel="noopener/, 'the GitHub link no longer opens in a new tab without an opener')
 
-  for (const { attributes } of links) {
-    match(attributes, /target="_blank"/)
-    match(attributes, /rel="noopener noreferrer"/)
-    doesNotMatch(attributes, /tabindex="-1"/)
+  for (const { text, sound, licence } of expected) {
+    const label = text.split(':')[0]
+    const credit = footer.match(new RegExp(`<p [^>]*>(${label}:.*?)</p>`, 's'))?.[1] ?? ''
+
+    equal(credit.replace(/<[^>]+>/g, ''), text)
+    const links = [...credit.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map(([, attributes]) => attributes)
+
+    equal(links.length, 2, `${label}: author and licence links`)
+    ok(links[0].includes(`href="${sound}"`), `${label}: the author links to the sound`)
+    ok(links[1].includes(`href="${licence}"`), `${label}: the licence links to its deed`)
+
+    for (const attributes of links) {
+      match(attributes, /target="_blank"/)
+      match(attributes, /rel="noopener noreferrer"/)
+      doesNotMatch(attributes, /tabindex="-1"/)
+    }
   }
 })

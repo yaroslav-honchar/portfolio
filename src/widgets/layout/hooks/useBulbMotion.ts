@@ -3,6 +3,7 @@ import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import type { Theme } from '@/lib/theme'
 
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { createSwitchSound, type ShortSound } from '@/lib/audio'
 
 import { bulbFrame, bulbReach, bulbTones, snapAngle, type BulbTone } from '../model/bulbArt'
 import { BulbMotion } from '../model/BulbMotion'
@@ -12,6 +13,7 @@ export const useBulbMotion = (theme: Theme, onSwitchClick: () => void) => {
 
   const pathRefs = useRef<Partial<Record<BulbTone, SVGPathElement | null>>>({})
   const motionRef = useRef<BulbMotion | null>(null)
+  const switchSoundRef = useRef<ShortSound | null>(null)
   const lastThemeRef = useRef(theme)
 
   useEffect(() => {
@@ -38,6 +40,17 @@ export const useBulbMotion = (theme: Theme, onSwitchClick: () => void) => {
       removeEventListener('blur', onBlur)
       created.dispose()
       motionRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const sound = createSwitchSound()
+
+    switchSoundRef.current = sound
+
+    return () => {
+      sound.dispose()
+      switchSoundRef.current = null
     }
   }, [])
 
@@ -69,7 +82,10 @@ export const useBulbMotion = (theme: Theme, onSwitchClick: () => void) => {
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     const motion = motionRef.current
 
-    if (!motion || motion.isSwitchClick(e.detail)) onSwitchClick()
+    if (motion && !motion.isSwitchClick(e.detail)) return
+    // Inside the press: iOS starts audio only from a gesture.
+    switchSoundRef.current?.play()
+    onSwitchClick()
   }
 
   return { pathRef, onClick, onPointerDown, onPointerMove, onPointerEnd }
