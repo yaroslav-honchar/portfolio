@@ -74,6 +74,8 @@ const hoverHints: Record<number, DeskHint> = {
   [DeskRole.Cat]: 'cat',
 }
 
+const caseKeys = new Map(caseList.map(({ slug }, index) => [String(index + 1), slug]))
+
 const isKeyboard = (part: number) => part === DeskRole.Keyboard || part >= firstKeyId
 
 const hoverHint = (part: number, theme: Theme) => {
@@ -290,12 +292,13 @@ export class DeskScene {
       case 'Home':
         this.resetView()
         break
-      case '1':
-      case '2':
-        actions.openCase(caseList[Number(key) - 1]?.slug ?? actions.currentCase)
-        break
-      default:
-        return false
+
+      default: {
+        const slug = caseKeys.get(key)
+
+        if (!slug) return false
+        actions.openCase(slug)
+      }
     }
 
     this.#requestDraw()

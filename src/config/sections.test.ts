@@ -6,10 +6,10 @@ import { timeline } from '@/content'
 import { employmentAnchor, navSections, sections } from './sections'
 
 test('sections are in page order', () => {
-  deepEqual(sections.map((section) => section.id), ['home', 'achievements', 'work', 'experience', 'stack', 'education', 'contact'])
+  deepEqual(sections.map((section) => section.id), ['home', 'work', 'experience', 'stack', 'education', 'contact'])
 })
 
-test('the nav lists work, experience, stack and contact with their labels, and not home, achievements or education', () => {
+test('the nav lists work, experience, stack and contact with their labels, and not home or education', () => {
   deepEqual(navSections.map(({ id, label }) => ({ id, label })), [
     { id: 'work', label: 'Work' },
     { id: 'experience', label: 'Experience' },

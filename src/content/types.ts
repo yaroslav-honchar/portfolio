@@ -45,14 +45,9 @@ export type CareerBreak = {
 
 export type Case = {
   title: string
+  metric: string
   impact: string
   story: string
-}
-
-export type Achievement<Id extends string = string, CaseSlug extends string = string> = {
-  metric: string
-  label: string
-  link: { case: CaseSlug } | { employment: Id }
 }
 
 export type SkillGroup = {

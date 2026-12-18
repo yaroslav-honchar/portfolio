@@ -6,7 +6,7 @@ import { test } from 'vitest'
 
 import { pageMeta } from '@/config/pageMeta'
 import { employmentAnchor, navSections, sectionIds, sections } from '@/config/sections'
-import { achievementList, caseList, education, formatYears, languages, profile, skillGroups, timeline } from '@/content'
+import { caseList, education, formatYears, languages, profile, skillGroups, timeline } from '@/content'
 import { defaultTheme, themeColor, themes, themeStorageKey } from '@/lib/theme'
 import { logoIcons, technologies } from '@/widgets/game'
 
@@ -80,9 +80,9 @@ const positionsOf = (markup: string, texts: string[]) =>
     return at
   })
 
-test('Achievements show every metric and label in content order', () => {
-  const markup = sectionHtml('achievements')
-  const positions = positionsOf(markup, achievementList.flatMap(({ metric, label }) => [`aria-label="${metric}"`, label]))
+test('Selected work shows every Case with its metric, title and impact in content order', () => {
+  const markup = sectionHtml(sectionIds.work)
+  const positions = positionsOf(markup, caseList.flatMap(({ metric, title, impact }) => [`aria-label="${metric}"`, title, impact]))
 
   deepEqual(positions, [...positions].sort((a, b) => a - b))
 })

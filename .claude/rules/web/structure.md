@@ -13,7 +13,7 @@ Engineer, 2026-12-17 (`PLAN.md` → 16). FSD-inspired layers with deviations for
 | Layer | Holds | Never holds |
 |---|---|---|
 | `app/` | Next routing: `layout.tsx`, `page.tsx` (composition of widgets), `globals.css`; `api/<name>/` server modules (`web/api.md`) | section markup, client logic |
-| `widgets/` | big page blocks: `layout` (Header, Footer, Layout, providers), `hero`, `experience`, `achievements`, `projects`, `skills`, `education`, `contact`, `game`, `notFound` (the 404 page) | code another widget imports |
+| `widgets/` | big page blocks: `layout` (Header, Footer, Layout, providers), `hero`, `experience`, `projects`, `skills`, `education`, `contact`, `game`, `notFound` (the 404 page) | code another widget imports |
 | `components/` | compositions used by two or more widgets: CaseDialog, PixelText, PurrCredit, Section, SoundSwitch | widget-specific code |
 | `ui/` | primitives with no domain knowledge: Button, IconButton, Input, Textarea, Dialog, Icon | domain words, data from `content` |
 | `lib/` | modules several slices share: `storage`, sound, `theme`, `audio`, `pixel`, `gameWindow` (shared state of two widgets). A wrapper over the platform or a library must make its callers simpler | React components except providers |

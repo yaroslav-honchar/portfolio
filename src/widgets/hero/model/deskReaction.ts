@@ -9,7 +9,9 @@ export type DeskReaction = {
 
 const caseFace: Record<CaseSlug, Face> = {
   'payment-flow': 'check',
-  'ai-transcription': 'audio',
+  'ai-note-taker': 'audio',
+  localization: 'globe',
+  performance: 'speedometer',
 }
 
 const reactionMs: Record<HeroEvent['kind'], number> = {

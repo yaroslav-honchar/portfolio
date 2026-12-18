@@ -71,11 +71,14 @@
   --color-artwork-dots: #3822381f;
   --color-artwork-orange: #ffb27b;
   --color-artwork-violet: #c6b6f3;
+  --color-artwork-mint: #a6e3c4;
+  --color-artwork-sky: #a3d3f2;
   --color-demo-ink: #242234;
   --color-demo-dots: #30223a1c;
   --color-demo-card: #ff7450;
   --color-demo-chip: #ffe485;
   --color-demo-wave: #3e2d61;
+  --color-demo-paper: #fff8e6;
 
   --font-mono: var(--mono);
   --font-sans: var(--sans);

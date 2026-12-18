@@ -1,14 +1,16 @@
-import { useTypedText } from '../hooks/useTypedText'
+import { useDemoStep } from '../hooks/useDemoStep'
 import { waveBars } from '../utils/waveBars'
 
 const DEMO_TRANSCRIPT = 'Follow-up scheduled for Friday.'
+
+const DEMO_TYPING_STEP_MS = 48
 
 const DEMO_WAVE_BARS = waveBars(27)
 
 type VoiceDemoProps = { reduce: boolean }
 
 export const VoiceDemo = ({ reduce }: VoiceDemoProps) => {
-  const transcript = useTypedText(DEMO_TRANSCRIPT, reduce)
+  const typed = useDemoStep(DEMO_TRANSCRIPT.length, DEMO_TYPING_STEP_MS, reduce)
 
   return (
     <>
@@ -22,7 +24,7 @@ export const VoiceDemo = ({ reduce }: VoiceDemoProps) => {
         ))}
       </div>
       <span id="transcript" className="min-h-[38px] text-center">
-        {transcript}
+        {DEMO_TRANSCRIPT.slice(0, typed)}
       </span>
     </>
   )

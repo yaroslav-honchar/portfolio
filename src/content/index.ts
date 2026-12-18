@@ -1,6 +1,6 @@
 import type { Case, CareerBreak, Employment, Period, Role, YearMonth } from './types'
 
-import { achievements, career, cases, type CaseSlug, type EmploymentId } from './data'
+import { career, cases, type CaseSlug, type EmploymentId } from './data'
 
 export { education, languages, profile, skillGroups } from './data'
 export type { CaseSlug, EmploymentId } from './data'
@@ -19,11 +19,6 @@ export type CaseInContext = {
   employment: Employment<EmploymentId, CaseSlug>
   role: Role<CaseSlug>
 }
-
-export type AchievementEntry = { metric: string; label: string } & (
-  | { kind: 'case'; case: CaseEntry }
-  | { kind: 'employment'; employment: TimelineEmployment }
-)
 
 const caseEntry = (slug: CaseSlug): CaseEntry => ({ slug, ...cases[slug] })
 
@@ -55,19 +50,6 @@ export const findCase = (slug: CaseSlug): CaseInContext => {
       if (role.cases?.includes(slug)) return { case: caseEntry(slug), employment, role }
   throw new Error(`No Role links to Case "${slug}"`)
 }
-
-export const findEmployment = (id: EmploymentId): TimelineEmployment => {
-  const found = timeline.find((e): e is TimelineEmployment => e.kind === 'employment' && e.id === id)
-
-  if (!found) throw new Error(`No Employment "${id}"`)
-  return found
-}
-
-export const achievementList: AchievementEntry[] = achievements.map(({ metric, label, link }) =>
-  'case' in link
-    ? { metric, label, kind: 'case', case: caseEntry(link.case) }
-    : { metric, label, kind: 'employment', employment: findEmployment(link.employment) },
-)
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

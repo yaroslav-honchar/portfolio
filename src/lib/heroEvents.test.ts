@@ -5,7 +5,7 @@ import { reportHeroEvent, subscribeToHeroEvents, type HeroEvent } from './heroEv
 
 test('every subscriber gets each reported event, in order, until it unsubscribes', () => {
   const focus: HeroEvent = { kind: 'case-focus', slug: 'payment-flow' }
-  const close: HeroEvent = { kind: 'case-close', slug: 'ai-transcription' }
+  const close: HeroEvent = { kind: 'case-close', slug: 'ai-note-taker' }
   const received: HeroEvent[][] = [[], []]
   const unsubscribe = received.map((events) => subscribeToHeroEvents((event) => events.push(event)))
 

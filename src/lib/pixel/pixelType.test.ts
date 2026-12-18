@@ -2,24 +2,25 @@ import { deepEqual, doesNotThrow, equal, notEqual, ok } from 'node:assert/strict
 import { test } from 'vitest'
 
 import { navSections } from '@/config/sections'
-import { achievementList } from '@/content'
+import { caseList } from '@/content'
 
 import { pixelWord } from './pixelType'
 
-const WORDS = ['Achievements', 'Education', ...achievementList.map((achievement) => achievement.metric)]
+const WORDS = ['Selected work', 'Education', ...caseList.map(({ metric }) => metric)]
 const MENU_LABELS = navSections.map((section) => section.label)
-const USED_GLYPHS = [...new Set(WORDS.join(''))]
-const EXCEPTION_WIDTHS: Record<string, number> = { i: 3, t: 6, '1': 6, '–': 5, m: 8 }
+const USED_GLYPHS = [...new Set(WORDS.join('').replaceAll(' ', ''))]
+const EXCEPTION_WIDTHS: Record<string, number> = { i: 3, l: 3, t: 6, r: 6, k: 6, '1': 6, '–': 5, m: 8 }
+const DESCENDERS = ['p']
 
-test('the headings, every menu link label and every Achievement metric render', () => {
+test('the headings, every menu link label and every Case metric render', () => {
   for (const word of [...WORDS, ...MENU_LABELS]) doesNotThrow(() => pixelWord(word), `"${word}" has a character without a glyph`)
 })
 
-test('every glyph the headings and metrics use is drawn 9 rows high and 7 columns wide unless listed', () => {
+test('every glyph the headings and metrics use is drawn 9 rows high (11 with a descender) and 7 columns wide unless listed', () => {
   for (const glyph of USED_GLYPHS) {
     const { height, width, path } = pixelWord(glyph)
 
-    equal(height, 9, `"${glyph}" is ${height} rows high`)
+    equal(height, DESCENDERS.includes(glyph) ? 11 : 9, `"${glyph}" is ${height} rows high`)
     equal(width, EXCEPTION_WIDTHS[glyph] ?? 7, `"${glyph}" is ${width} columns wide`)
     notEqual(path, '', `"${glyph}" draws nothing`)
   }

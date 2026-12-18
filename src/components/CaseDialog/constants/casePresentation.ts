@@ -1,18 +1,22 @@
 import type { CaseSlug } from '@/content'
 
-export type DemoKind = 'payment' | 'voice'
+export type DemoKind = 'payment' | 'voice' | 'localization' | 'performance'
 
 export type CasePresentation = {
   demo: DemoKind
-  color: 'orange' | 'violet'
+  color: 'orange' | 'violet' | 'mint' | 'sky'
 }
 
 export const casePresentation: Record<CaseSlug, CasePresentation> = {
   'payment-flow': { demo: 'payment', color: 'orange' },
-  'ai-transcription': { demo: 'voice', color: 'violet' },
+  'ai-note-taker': { demo: 'voice', color: 'violet' },
+  localization: { demo: 'localization', color: 'mint' },
+  performance: { demo: 'performance', color: 'sky' },
 }
 
 export const CASE_ARTWORK_BACKGROUND: Record<CasePresentation['color'], string> = {
   orange: 'bg-artwork-orange',
   violet: 'bg-artwork-violet',
+  mint: 'bg-artwork-mint',
+  sky: 'bg-artwork-sky',
 }

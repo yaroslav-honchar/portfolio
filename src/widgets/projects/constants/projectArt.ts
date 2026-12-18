@@ -10,4 +10,70 @@ bars+='<rect x="'+(62+sign*(25+5*i))+'" y="'+(34-h/2)+'" width="3" height="'+h+'
 
 const voice=pre+bars+'<path d="M57 9h14v3h4v4h2v22h-3v4h-4v3H58v-3h-4v-4h-3V16h2v-4h4Z"/><path fill="#fff2ce" d="M58 11h12v3h3v4h2v18h-3v4h-4v2h-9v-2h-3v-4h-3V18h2v-4h3Z"/><path fill="#ff8956" d="M53 28h20v7h-2v4h-4v2h-8v-2h-3v-4h-3Z"/><path d="M53 18h8v3h-8zm0 6h8v3h-8zm14-6h8v3h-8zm0 6h8v3h-8zM44 31h4v8h3v5h4v3h5v2h9v-2h5v-4h3v-6h3v-6h4v9h-3v6h-4v4h-5v3h-6v6h10v4H52v-4h10v-6h-6v-3h-5v-4h-4v-5h-3Z"/>'+end
 
-export const projectArt = { payment: pay, voice } as const
+// Pixel rows to paths: each character in `colors` is one fill, each run of it a rect `size` units tall.
+const bitmap = (rows: string[], x: number, y: number, size: number, colors: Record<string, string>) =>
+  Object.entries(colors)
+    .map(([char, fill]) => {
+      const runs = rows.flatMap((row, i) =>
+        [...row.matchAll(new RegExp(char + '+', 'g'))].map((run) => 'M' + (x + run.index * size) + ' ' + (y + i * size) + 'h' + run[0].length * size + 'v' + size + 'h-' + run[0].length * size + 'Z'),
+      )
+
+      return '<path fill="' + fill + '" d="' + runs.join('') + '"/>'
+    })
+    .join('')
+
+const bubble = '<path d="M27 10h48v3h3v3h3v28h-3v3h-3v3H42v3h-3v3h-3v3h-4v-9h-5v-3h-3v-3h-3V16h3v-3h3Z"/><path fill="#fff1cd" d="M29 12h44v3h3v3h3v24h-3v3h-3v3H40v3h-3v3h-3v-6h-5v-3h-3v-3h-3V18h3v-3h3Z"/>'
+
+const latinA = ['..#..', '.#.#.', '#...#', '#...#', '#####', '#...#', '#...#']
+
+const arabicAin = ['...###', '..#...', '..#...', '...###', '..#...', '.#....', '#.....', '#.....', '.#....', '..####']
+
+const globe = [
+  '.....#####.....',
+  '...##ooooo##...',
+  '..#ooolloooo#..',
+  '.#ooolllloooo#.',
+  '.#oolllllooll#.',
+  '#ooooollloolll#',
+  '#oooooolooolll#',
+  '#oooooooooooll#',
+  '#olloooooooooo#',
+  '#olllooooooooo#',
+  '.#ollloooooll#.',
+  '.#oolloooolll#.',
+  '..#oooooooll#..',
+  '...##ooooo##...',
+  '.....#####.....',
+]
+
+const localization =
+  pre +
+  bubble +
+  bitmap(latinA, 31, 19, 3, { '#': '#282338' }) +
+  bitmap(arabicAin, 53, 15, 3, { '#': '#ff8956' }) +
+  bitmap(globe, 86, 30, 2, { '#': '#282338', o: '#80d1e4', l: '#83d796' }) +
+  end
+
+// r, y, g: the red, yellow and green zones of the dial; the needle points into the green.
+const speedometer = [
+  '......#########......',
+  '....##rryyyyygg##....',
+  '...#rrcccc#ccccgg#...',
+  '..#rrccccccccccc#g#..',
+  '.#rrc#cccccccccc#gg#.',
+  '.#rrccccccccccc#cgg#.',
+  '#rrccccccccccc#cccgg#',
+  '#rrcccccccccc#ccccgg#',
+  '#rrc#ccccccc#ccc#cgg#',
+  '#rrcccccc###ccccccgg#',
+  '#rrcccccc###ccccccgg#',
+  '#####################',
+]
+
+const performance =
+  pre +
+  '<path d="M14 30h12v2H14zm-3 6h15v2H11zm3 6h12v2H14zM46 50h36v4H46z"/>' +
+  bitmap(speedometer, 33, 14, 3, { '#': '#282338', c: '#fff1cd', r: '#f56637', y: '#ffb237', g: '#83d796' }) +
+  end
+
+export const projectArt = { payment: pay, voice, localization, performance } as const

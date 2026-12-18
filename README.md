@@ -5,8 +5,7 @@ Yaroslav Honchar — AI Native TypeScript Engineer. A one-page pixel-art portfol
 ## What's on the page
 
 - **Hero** — name, role, a short intro, contacts and an interactive pixel desk on a canvas: drag or use the arrow keys to turn it, tap the things on it, hold it on a touch screen to spin it.
-- **Achievements** — the key numbers; each one opens its case or the job it comes from.
-- **Selected work** — cases, each with a tiny demo in a dialog.
+- **Selected work** — four cases, each with its key number and a tiny demo in a dialog.
 - **Experience**, **Tech stack**, **Education** — career, skills, studies and languages.
 - **Contact** — copy the email or send a message through the form.
 - **`game.exe`** — a pixel runner on the desk's monitor: the cat collects the logos of technologies from the CV. The best score and the collected stack stay in the browser. The game's code loads only when its window first opens.
@@ -36,7 +35,7 @@ The contact form needs SMTP settings: copy `.env.example` to `.env.local` and fi
 | Path | What's there |
 |---|---|
 | `src/app/` | routing, `globals.css`, the contact API (`api/contact/`) |
-| `src/widgets/` | page blocks: layout, hero, achievements, projects, experience, skills, education, contact, game, notFound |
+| `src/widgets/` | page blocks: layout, hero, projects, experience, skills, education, contact, game, notFound |
 | `src/components/` | compositions shared by widgets |
 | `src/ui/` | primitives: button, dialog, field, icon |
 | `src/lib/` | code without React: storage, sound, audio, theme, pixel font, hero events, game window |

@@ -2,7 +2,6 @@ import type { EmploymentId } from '@/content'
 
 export const sections = [
   { id: 'home', label: 'Home', inNav: false },
-  { id: 'achievements', label: 'Achievements', inNav: false },
   { id: 'work', label: 'Work', inNav: true },
   { id: 'experience', label: 'Experience', inNav: true },
   { id: 'stack', label: 'Stack', inNav: true },

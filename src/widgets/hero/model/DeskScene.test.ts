@@ -119,7 +119,7 @@ const sceneOn = (startTheme: Theme = 'light') => {
   const actions: DeskActions = {
     openGame: () => opened.push('game'),
     openCase: (slug: CaseSlug) => opened.push(slug),
-    currentCase: 'ai-transcription',
+    currentCase: 'ai-note-taker',
     toggleTheme: () => (page.theme = page.theme === 'dark' ? 'light' : 'dark'),
   }
 
@@ -222,7 +222,7 @@ test('the part under a pixel comes from the last frame painted; outside the canv
   for (const [x, y] of [[-1, 0], [0, -1], [canvas.width, 0], [0, canvas.height]]) equal(scene.partAt(x, y, canvas), 0)
 })
 
-test('the keys turn the desk by steps within its limits, Home resets, Enter and Space play, 1 and 2 open their Case, others are not the desk\'s', () => {
+test('the keys turn the desk by steps within its limits, Home resets, Enter and Space play, 1 to 4 open their Case, others are not the desk\'s', () => {
   const { scene, actions, opened } = sceneOn()
 
   equal(scene.press('ArrowLeft', actions), true)
@@ -242,10 +242,10 @@ test('the keys turn the desk by steps within its limits, Home resets, Enter and 
   equal(scene.press('Home', actions), true)
   deepEqual([scene.camera().yaw, scene.camera().pitch, scene.camera().zoom], [view.home.yaw, view.home.pitch, 1])
 
-  for (const key of ['Enter', ' ', '1', '2']) equal(scene.press(key, actions), true, key)
+  for (const key of ['Enter', ' ', '1', '2', '3', '4']) equal(scene.press(key, actions), true, key)
   deepEqual(opened, ['game', 'game', ...caseList.map(({ slug }) => slug)])
-  for (const key of ['3', '0', 'a', 'Tab', 'Escape', 'End']) equal(scene.press(key, actions), false, key)
-  equal(opened.length, 4)
+  for (const key of ['5', '0', 'a', 'Tab', 'Escape', 'End']) equal(scene.press(key, actions), false, key)
+  equal(opened.length, 6)
 })
 
 test('a reset brings the home turn back, the monitor smiles and the hint says so for 900 ms', () => {
@@ -316,7 +316,7 @@ test('a Hero event shows its face for its time and then the smile', () => {
   equal(drawn().state.face, 'check')
   clock.advance(1)
   equal(drawn().state.face, 'smile')
-  scene.react({ kind: 'case-close', slug: 'ai-transcription' })
+  scene.react({ kind: 'case-close', slug: 'ai-note-taker' })
   clock.advance(2499)
   equal(drawn().state.face, 'audio')
   clock.advance(1)
@@ -345,12 +345,12 @@ test('a click on a key lights it for 240 ms and opens the current Case; the keyb
 
   scene.activate(13, actions)
   equal(drawn().state.activeKey, 3)
-  deepEqual(opened, ['ai-transcription'])
+  deepEqual(opened, ['ai-note-taker'])
   clock.advance(240)
   equal(drawn().state.activeKey, -1)
   scene.activate(DeskRole.Keyboard, actions)
   equal(drawn().state.activeKey, -1)
-  deepEqual(opened, ['ai-transcription', 'ai-transcription'])
+  deepEqual(opened, ['ai-note-taker', 'ai-note-taker'])
 })
 
 test('the mug switches the Theme and says so; the monitor opens the Game window', () => {

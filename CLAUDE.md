@@ -24,7 +24,7 @@ Layers and naming: `.claude/rules/web/structure.md` (the refactor behind them: `
 
 ```
 src/app/        Next routing, globals.css, api/<name>/ server modules (web/api.md)
-src/widgets/    page blocks: layout, hero, experience, achievements, projects, skills, education, contact, game, notFound
+src/widgets/    page blocks: layout, hero, experience, projects, skills, education, contact, game, notFound
 src/components/ compositions shared by widgets · src/ui/ primitives
 src/lib/        storage, sound, heroEvents, theme, audio, pixel, gameWindow · src/hooks/ · src/utils/ · src/config/ · src/contracts/
 src/content/    CV facts + queries; the only source of facts  → src/content/CLAUDE.md

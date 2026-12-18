@@ -3,7 +3,6 @@ import { PurrCredit } from '@/components/PurrCredit'
 import { sectionIds } from '@/config/sections'
 import { GameWindowProvider } from '@/lib/gameWindow'
 import { IconSprite } from '@/ui/Icon'
-import { Achievements } from '@/widgets/achievements'
 import { Contact } from '@/widgets/contact'
 import { Education } from '@/widgets/education'
 import { Experience } from '@/widgets/experience'
@@ -22,8 +21,6 @@ const Home = () => {
         <Header />
         <main id={sectionIds.home} tabIndex={-1}>
           <Hero />
-
-          <Achievements />
 
           <Projects />
 

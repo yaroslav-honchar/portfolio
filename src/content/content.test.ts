@@ -2,7 +2,7 @@ import { equal, ok } from 'node:assert/strict'
 import { test } from 'vitest'
 
 import {
-  achievementList, caseList, findCase, formatPeriod, formatYears, education, skillGroups, timeline,
+  caseList, findCase, formatPeriod, formatYears, education, skillGroups, timeline,
   type Period, type TimelineEmployment,
 } from '.'
 
@@ -47,11 +47,6 @@ test('at most one Role is current', () => {
   ok(current.length <= 1)
 })
 
-test('every Achievement resolves to a Case or an Employment', () => {
-  ok(achievementList.length > 0)
-  for (const a of achievementList) ok(a.kind === 'case' ? a.case.title : a.employment.company)
-})
-
 test('skill tags are unique', () => {
   const all = skillGroups.flatMap((g) => g.skills)
 
@@ -63,4 +58,10 @@ test('periods format for display', () => {
   equal(formatPeriod({ from: '2025-07', to: 'present' }), 'Jul 2025 – present')
   equal(formatYears({ from: '2021-08', to: '2022-02' }), '2021–2022')
   equal(formatYears({ from: '2021-01', to: '2021-06' }), '2021')
+})
+
+test('the localization metric parses to a positive locale count', () => {
+  const count = Number.parseInt(findCase('localization').case.metric, 10)
+
+  ok(Number.isInteger(count) && count > 0)
 })

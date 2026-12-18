@@ -1,4 +1,4 @@
-import type { Achievement, Case, CareerBreak, Employment, Language, Profile, SkillGroup, Study } from './types'
+import type { Case, CareerBreak, Employment, Language, Profile, SkillGroup, Study } from './types'
 
 export const profile: Profile = {
   name: 'Yaroslav Honchar',
@@ -16,13 +16,27 @@ export const profile: Profile = {
 export const cases = {
   'payment-flow': {
     title: 'Payment flow',
+    metric: '~13%',
     impact: '~13% higher payment conversion among new users',
     story: 'I redesigned how Apple Pay and Google Pay appeared in the offer flow and validated the change through an A/B test.',
   },
-  'ai-transcription': {
-    title: 'AI transcription',
+  'ai-note-taker': {
+    title: 'AI note taker',
+    metric: 'up to 15%',
     impact: 'Up to 15% less time preparing medical records',
     story: 'I built a React app and a browser extension for medical transcription with the OpenAI API and Firebase.',
+  },
+  localization: {
+    title: 'Localization',
+    metric: '27',
+    impact: '27 locales shipped, including right-to-left layouts',
+    story: 'I shipped localization across 27 locales, including right-to-left layouts for Arabic and Hebrew, refined the AI translation workflow and built automated checks for existing and new locales.',
+  },
+  performance: {
+    title: 'Performance',
+    metric: '20–25%',
+    impact: '20–25% faster web app on emulated low-end devices',
+    story: 'I refactored and memoized expensive selectors, optimized redundant startup requests, and tracked frame rates and React render counts to verify the improvement.',
   },
 } as const satisfies Record<string, Case>
 
@@ -40,7 +54,7 @@ export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
       {
         title: 'Front-End Engineer',
         period: { from: '2025-07', to: '2026-11' },
-        cases: ['payment-flow'],
+        cases: ['payment-flow', 'localization', 'performance'],
         results: [
           'Increased payment conversion among new users by approximately 13% by redesigning how Apple Pay and Google Pay appeared in the offer flow. Validated the change through an A/B test.',
           'Reduced manual work during on-call alert investigations by creating locally run AI skills to analyze Grafana alerts and log findings. Used that history to refine alert rules. Also built AI workflows for code review.',
@@ -63,7 +77,7 @@ export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
       {
         title: 'Front-End Developer',
         period: { from: '2024-10', to: '2025-07' },
-        cases: ['ai-transcription'],
+        cases: ['ai-note-taker'],
         results: [
           'Built a Shopify auction app and a reusable JavaScript widget in parallel. Packaged the widget as a UMD bundle and integrated it into the app so merchants could run product auctions in their own stores.',
           'Reduced load times by up to 30% by migrating a legacy e-commerce template from the Next.js Pages Router to the App Router, optimizing backend API requests, and implementing server-side rendering and static generation.',
@@ -91,13 +105,6 @@ export const career: (Employment<EmploymentId, CaseSlug> | CareerBreak)[] = [
       },
     ],
   },
-]
-
-export const achievements: Achievement<EmploymentId, CaseSlug>[] = [
-  { metric: '~13%', label: 'higher payment conversion among new users', link: { case: 'payment-flow' } },
-  { metric: '20–25%', label: 'faster web app on emulated low-end devices', link: { employment: 'obrio' } },
-  { metric: '30%', label: 'faster page loads after the App Router migration', link: { employment: 'web-systems-solutions' } },
-  { metric: '27', label: 'locales shipped, including right-to-left layouts', link: { employment: 'obrio' } },
 ]
 
 export const skillGroups: SkillGroup[] = [
