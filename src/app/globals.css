@@ -1,0 +1,170 @@
+/* Tailwind emits its own @keyframes spin, ping, pulse and bounce after ours: never reuse those names. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '..';
+@custom-variant dark (&:where(.dark, .dark *));
+/* Tailwind's default hover does not apply on touch. */
+@custom-variant hover (&:hover);
+@utility pixel-lift {
+  @apply transition-[translate,box-shadow] duration-150 ease-[ease] hover:-translate-0.5 hover:shadow-pixel-lg hover:[--s:6px] active:translate-0.75 active:shadow-pixel-pressed active:[--s:1px];
+}
+/* The focus frame of an element with a pixel shadow: --s is the shadow offset, --b the border width, so the 5px gap holds on every side; for an element with one focusable control. */
+@utility focus-frame {
+  position: relative;
+  &:focus-visible,
+  & :focus-visible {
+    outline: none;
+  }
+  &:is(:focus-visible, :has(:focus-visible))::after {
+    content: '';
+    position: absolute;
+    inset: calc(-8px - var(--b, 2px)) calc(-8px - var(--b, 2px) - var(--s)) calc(-8px - var(--b, 2px) - var(--s)) calc(-8px - var(--b, 2px));
+    border: 3px solid var(--focus);
+    border-radius: calc(var(--radius-control) + 8px);
+    pointer-events: none;
+  }
+}
+/* `inline`: a utility reads the variable where it is used, so a local override of --border and the like applies. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-dots: var(--dots);
+  --color-pad: var(--pad);
+  --color-line: var(--line);
+  --color-faint: var(--faint);
+  --color-focus: var(--focus);
+  --color-scrim: var(--scrim);
+  --color-note: var(--note);
+  --color-bulb-line: var(--bulb-line);
+  --color-bulb-metal: var(--bulb-metal);
+  --color-bulb-metal-shade: var(--bulb-metal-shade);
+  --color-bulb-glass: var(--bulb-glass);
+  --color-bulb-shine: var(--bulb-shine);
+  --color-bulb-filament: var(--bulb-filament);
+  --color-bulb-halo: var(--bulb-halo);
+  --color-bulb-ray: var(--bulb-ray);
+  --color-case: var(--case);
+  --color-case-ink: var(--case-ink);
+  --color-case-light: var(--case-light);
+  --color-case-shade: var(--case-shade);
+  --color-screen: var(--screen);
+  --color-screen-ink: var(--screen-ink);
+  --color-screen-panel: var(--screen-panel);
+  --color-screen-muted: var(--screen-muted);
+  --color-desk-wood: var(--desk-wood);
+  --color-desk-grain: var(--desk-grain);
+  --color-desk-edge-light: var(--desk-edge-light);
+  --color-desk-under: var(--desk-under);
+  --color-on-accent: #241f32;
+  --color-selection: #ffbc83;
+  --color-on-selection: #252136;
+  --color-backdrop: #18142a92;
+  --color-dim: #18142a59;
+  --color-status: #68cc78;
+  --color-status-glow: #79c78429;
+  --color-status-glow-fade: #79c78412;
+  --color-sparkle: #ff9941;
+  --color-artwork-dots: #3822381f;
+  --color-artwork-orange: #ffb27b;
+  --color-artwork-green: #9cddc6;
+  --color-artwork-violet: #c6b6f3;
+  --color-demo-ink: #242234;
+  --color-demo-dots: #30223a1c;
+  --color-demo-card: #ff7450;
+  --color-demo-chip: #ffe485;
+  --color-demo-bubble: #fff;
+  --color-demo-bubble-shadow: #282338;
+  --color-demo-reply: #ffd082;
+  --color-demo-wave: #3e2d61;
+
+  --font-mono: var(--mono);
+  --font-sans: var(--sans);
+
+  --text-control: 1rem;
+  --text-control--line-height: normal;
+  --text-control-sm: .88rem;
+  --text-control-sm--line-height: normal;
+  --text-label: .94rem;
+  --text-label--line-height: normal;
+  --text-field: 1rem;
+  --text-field--line-height: 1.45;
+  --text-hint: .875rem;
+  --text-hint--line-height: normal;
+
+  --radius-control: 7px;
+  --radius-dialog: 8px;
+
+  --shadow-pixel-pressed: 1px 1px 0 var(--border);
+  --shadow-pixel-xs: 2px 2px 0 var(--border);
+  --shadow-pixel-sm: 3px 3px 0 var(--border);
+  --shadow-pixel: 4px 4px 0 var(--border);
+  --shadow-pixel-lg: 6px 6px 0 var(--border);
+  --shadow-pixel-xl: 7px 7px 0 var(--border);
+  --shadow-pixel-side: -6px 0 0 var(--border);
+
+  --breakpoint-*: initial;
+  /* One pixel above the max-widths: max-tablet: is max-width:880px. */
+  --breakpoint-tiny: 353px;
+  --breakpoint-phone: 411px;
+  --breakpoint-mobile: 736px;
+  --breakpoint-tablet: 881px;
+  --breakpoint-laptop: 1071px;
+  --breakpoint-wide: 1450px;
+
+  --animate-rise: rise .23s ease-out;
+}
+@layer base{
+*{box-sizing:border-box}
+html{--bg:#fff9ed;--ink:#272437;--secondary:#534e5e;--accent:#ff7545;--border:#2a2636;--dots:#60481f18;--pad:#fffef5;--line:#27243742;--faint:#eae0cb;--focus:#4174ec;--scrim:#18142a8c;--bulb-line:#272437;--bulb-metal:#c9bcc9;--bulb-metal-shade:#8f7f8f;--bulb-glass:#ffe18e;--bulb-shine:#fffdf3;--bulb-filament:#ff7545;--bulb-halo:#ffd36b;--bulb-ray:#ff9941;--note:#df5729;--mono:'SFMono-Regular','Menlo','Consolas','Liberation Mono',monospace;--sans:'Avenir Next','Helvetica Neue',Arial,sans-serif;scroll-padding-top:6rem;scroll-behavior:smooth;color-scheme:light}
+html.dark{--focus:#4a7ef0;--note:#ff7545;--scrim:#05040ac4;--bulb-line:#d7cde0;--bulb-metal:#7d7690;--bulb-metal-shade:#4f4a63;--bulb-glass:#35324a;--bulb-shine:#4a465f;--bulb-filament:#6f6478;--bg:#1e1e2d;--ink:#fff5da;--secondary:#d7cde0;--border:#171527;--dots:#f4cba414;--pad:#343145;--line:#fff3dc4d;--faint:#343344;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{border:none;background:none;padding:0}
+::selection{background:#ffbc83;color:#252136}
+:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+main:focus-visible{outline:none}
+[hidden]{display:none!important}
+a,button{touch-action:manipulation}
+svg{display:block;flex-shrink:0}
+.defs{position:absolute;height:0;width:0}
+.icon{width:1.28em;height:1.28em;fill:currentColor}
+.wrap{width:min(86%,1192px);margin-inline:auto}
+main{background-image:linear-gradient(to bottom,transparent 380px,var(--bg) 840px),radial-gradient(var(--dots) 1px,transparent 1.15px);background-size:auto,16px 16px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:grab;touch-action:pan-y;position:relative;z-index:1}
+canvas:active{cursor:grabbing}
+dialog{background:var(--pad);color:var(--ink);padding:0;border:3px solid var(--border);width:min(550px,92vw);max-height:88dvh;border-radius:8px;box-shadow:7px 7px var(--border);overscroll-behavior:contain}
+dialog::backdrop{background:#18142a92;backdrop-filter:blur(4px)}
+dialog[open]{animation:rise .23s ease-out}
+html:has(dialog[open]){overflow:hidden}
+html:has(:is(#game,#menu)[open]){padding-right:var(--scrollbar,0px)}
+.srOnly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:1070px){
+.wrap{width:89%}
+}
+@media(max-width:735px){
+.wrap{width:88%}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+::backdrop{animation:none!important}
+}
+}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
+@keyframes statusPulse{50%{box-shadow:0 0 0 6px var(--color-status-glow-fade)}}
+@keyframes twinkle{50%{transform:scale(.7)}}
+@keyframes signRise{0%{opacity:0;transform:translate(calc(var(--px)*var(--x0)),0)}20%,65%{opacity:1}100%{opacity:0;transform:translate(calc(var(--px)*var(--x1)),calc(-1*var(--px)*var(--climb)))}}
+@keyframes holdFill{from{opacity:.25}}
+@keyframes holdShow{from{opacity:0}}
+@keyframes signSway{0%{transform:translateX(calc(-1*var(--px)*var(--sway)))}100%{transform:translateX(calc(var(--px)*var(--sway)))}}
+/* 8px more than its width, so the panel's shadow leaves the screen too. */
+@keyframes menuIn{from{transform:translateX(calc(100% + 8px))}}
+@keyframes menuOut{to{transform:translateX(calc(100% + 8px))}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes scrimOut{to{opacity:0}}
+@keyframes pay{from{transform:rotateY(180deg) rotateZ(-20deg)}}
+@keyframes appear{from{opacity:0;transform:translateY(4px)}}
+@keyframes wave{from{transform:scaleY(.21)}to{transform:scaleY(1)}}
