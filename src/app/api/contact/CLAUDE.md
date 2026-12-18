@@ -6,7 +6,7 @@
 - 200 `{ success: true }` — sent, or the honeypot (`website`) was filled: a bot gets the same answer and nothing is mailed.
 - 400 `{ success: false, fields }` — names of the broken fields; `[]` when the body is not a JSON object. The form marks these fields, so it must stay an array of names.
 - 500 `{ success: false }` — anything else: a failed send, a missing variable. Details only in the server log.
-- 429 comes from the Vercel WAF rule (5 requests / 10 min per IP, set up by the engineer), never from code.
+- 429 comes from the Vercel WAF rule "Rate limit api/contact" (path `/api/contact`, fixed window, 5 requests / 60 s per IP; set up by the engineer on 2026-12-18), never from code.
 
 ## Configuration
 `SMTP_*` variables, template in `.env.example`; read on each send, so a missing one shows up as a 500 and a log line, not at start. All are required except `SMTP_REQUIRE_TLS`. `SMTP_SECURE`: `true` for port 465, `false` for 587. Keep `SMTP_REQUIRE_TLS=true` on 587: without it the login may go out unencrypted.

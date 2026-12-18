@@ -486,3 +486,17 @@ test('the h1 and every h2 carry their words as real text, and the pixel svg is h
   doesNotMatch(html, /<svg[^>]*class="letters"[^>]*role="img"/)
   ok([...html.matchAll(/<svg[^>]*class="letters"[^>]*>/g)].every((m) => /aria-hidden="true"/.test(m[0])))
 })
+
+test('the page holds one JSON-LD Person built from the Profile and the skills, with no email or CV link', () => {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => m[1])
+
+  equal(blocks.length, 1, 'exactly one JSON-LD block')
+  doesNotMatch(blocks[0], /</, 'an unescaped < in the JSON-LD')
+  const person = JSON.parse(blocks[0])
+
+  equal(person['@type'], 'Person')
+  equal(person.name, profile.name)
+  equal(new URL(person.url).origin, new URL(builtSiteUrl).origin)
+  ok(!blocks[0].includes(profile.email), 'the email is in the JSON-LD')
+  ok(!blocks[0].includes(profile.cv), 'the CV link is in the JSON-LD')
+})

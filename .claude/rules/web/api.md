@@ -27,5 +27,5 @@ src/app/api/
 - Services own the work and know nothing about `Request` / `Response`.
 - Request bodies are validated with the schema from `src/contracts/` (shared with the client form); the server never trusts that the client validated.
 - `import 'server-only'` in every file that holds secrets or Node-only libraries (Next resolves it; no package install).
-- Rate limiting is not in code: the Vercel WAF rule on `/api/contact` does it (engineer sets it up). Same-origin only: no CORS headers, no `proxy.ts` until several routes share logic.
+- Rate limiting is not in code: a Vercel WAF rate-limit rule on `/api/contact` (5 requests / 60 s per IP, the engineer's, 2026-12-18; numbers in `src/app/api/contact/CLAUDE.md`). Same-origin only: no CORS headers, no `proxy.ts` until several routes share logic.
 - Tests: the controller inside the filter with a fake service (every answer), services where they compute something.
