@@ -36,7 +36,7 @@ test('content is prerendered', () => {
 
   equal([...sectionOf(sectionIds.work).matchAll(/<button /g)].length, featuredCaseList.length)
   equal([...sectionOf(sectionIds.stack).matchAll(/<h3 /g)].length, skillGroups.length)
-  ok(html.includes('AI Native TypeScript Engineer'))
+  ok(html.includes(profile.title))
 })
 
 test('every registry section is in the page once and the nav follows the registry', () => {

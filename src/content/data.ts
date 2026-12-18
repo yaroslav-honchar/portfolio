@@ -2,7 +2,7 @@ import type { Case, CareerBreak, Employment, Language, Profile, SkillGroup, Stud
 
 export const profile: Profile = {
   name: 'Yaroslav Honchar',
-  title: 'AI Native TypeScript Engineer',
+  title: 'TypeScript Engineer, AI Native',
   location: 'Warsaw, Poland',
   about:
     'TypeScript engineer building web applications with React and Next.js. At OBRIO, I redesigned a payment flow that increased conversion among new users by about 13% in an A/B test and built AI workflows for code review; before that, I built a medical transcription app with the OpenAI API. Next, I’m looking forward to a full-stack TypeScript role with ownership of features across the UI, backend APIs and data layer.',

@@ -1,6 +1,6 @@
 # yh/dev
 
-Yaroslav Honchar — AI Native TypeScript Engineer. A one-page pixel-art portfolio built with Next.js 16 (App Router), React 19 and TypeScript, deployed on Vercel.
+Yaroslav Honchar — TypeScript Engineer, AI Native. A one-page pixel-art portfolio built with Next.js 16 (App Router), React 19 and TypeScript, deployed on Vercel.
 
 ## What's on the page
 
